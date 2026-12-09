@@ -1,6 +1,14 @@
-# Vibe Code Security Checklist
+<p align="center">
+  <img src="assets/brand/banner.png" alt="Vibe Code Security Checklist - security audit engine for AI-built apps" width="100%" />
+</p>
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Checks: 406](https://img.shields.io/badge/checks-406-brightgreen.svg)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-F5B544?style=for-the-badge" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/checks-406-34D399?style=for-the-badge" alt="Checks: 406" />
+  <img src="https://img.shields.io/badge/python-3.8%2B-22D3EE?style=for-the-badge" alt="Python 3.8+" />
+</p>
+
+# Vibe Code Security Checklist
 
 **A security audit skill and engine for vibe-coded websites, AI-built web apps, APIs, and SaaS MVPs.**
 
