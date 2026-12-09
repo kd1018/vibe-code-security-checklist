@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this checklist, please cite it."
-title: "Vibecoded Website Security Audit"
+title: "Vibe Code Security Checklist"
+authors:
+  - name: "kd1018"
 type: software
 license: MIT
 version: 1.0.0

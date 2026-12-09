@@ -1,4 +1,6 @@
-# Vibecoded Website Security Audit
+# Vibe Code Security Checklist
+
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Checks: 197](https://img.shields.io/badge/checks-197-brightgreen.svg)
 
 **A security audit skill and checklist for vibe-coded websites, AI-built web apps, and SaaS MVPs.**
 
@@ -70,10 +72,6 @@ Requires `curl`. Optional: `gitleaks`, `npm`, `trivy`.
 
 Run active tests only against systems you own or have written permission to test. This checklist is a technical aid, not legal advice, and it does not replace a professional penetration test for high-value systems. Privacy and compliance items should be reviewed by counsel.
 
-## Support this project
-
-This checklist is free and will stay free. If it helps your work, consider [sponsoring the project on GitHub](https://github.com/sponsors/kd1018). Sponsorship funds updates, new checks, and maintenance.
-
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability in this repository, see [SECURITY.md](SECURITY.md).
@@ -81,9 +79,3 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a v
 ## License
 
 [MIT](LICENSE)
-
-## Suggested repository About text
-
-> Security audit skill and checklist for vibe-coded websites and AI-built web apps. Covers Supabase RLS, exposed keys, IDOR, XSS, Stripe webhooks, uploads, SSRF, and prompt injection.
-
-Suggested topics: `security`, `security-audit`, `vibe-coding`, `vibecoded`, `ai-generated-code`, `web-security`, `owasp`, `appsec`, `supabase`, `firebase`, `claude-skill`, `checklist`, `penetration-testing`, `llm-security`.

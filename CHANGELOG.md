@@ -5,7 +5,7 @@ All notable changes are documented here. This project follows [Keep a Changelog]
 ## [1.0.0] - 2026-12-09
 
 ### Changed
-- Renamed repository to Vibecoded Website Security Audit and added SEO-focused README, topics, and About text.
+- Published as Vibe Code Security Checklist.
 - Added SKILL.md for use as an AI agent skill and CITATION.cff for citation.
 
 ### Added
