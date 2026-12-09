@@ -1,0 +1,380 @@
+{
+  "domain": "G. File upload and file processing security",
+  "notes": [],
+  "checks": [
+    {
+      "id": "FILE-001",
+      "category": "file-upload",
+      "title": "Path traversal blocked in file handling",
+      "description": "User-supplied filenames and paths must not escape the intended directory (../, absolute paths, symlinks).",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Upload/download with names like ../../etc/passwd, ..\\..\\win.ini, absolute paths, and symlink tricks; review path-join code.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All paths are canonicalized and confined to the storage root.",
+        "fail_conditions": [
+          "Any crafted path reads or writes outside the storage root."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Generate server-side filenames; canonicalize and verify containment; never join raw user input to paths.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "04.04"
+      ]
+    },
+    {
+      "id": "FILE-002",
+      "category": "file-upload",
+      "title": "Arbitrary file access prevented",
+      "description": "File-serving endpoints must authorize and confine every requested file.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Request other users' files by id/name; probe traversal and internal paths on every file-serving endpoint.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every file request is authorized and confined.",
+        "fail_conditions": [
+          "Any file is served without ownership/authorization checks."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Serve files through an authorizing controller or signed URLs; never map URLs directly to disk.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.07"
+      ]
+    },
+    {
+      "id": "FILE-003",
+      "category": "file-upload",
+      "title": "File type validation cannot be bypassed",
+      "description": "Type checks relying on extension or client-provided MIME are bypassable; validate content.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Upload a script renamed .png, a polyglot (valid image + script), and mismatched MIME/extension pairs; attempt to trigger server-side execution or rendering.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Content sniffing validates real type; dangerous types are rejected regardless of extension.",
+        "fail_conditions": [
+          "Any disguised executable or script is stored or served as active content."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Sniff magic bytes server-side; re-encode images; serve uploads from an isolated domain with Content-Disposition: attachment.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "FILE-004",
+      "category": "file-upload",
+      "title": "MIME spoofing detected",
+      "description": "Declared Content-Type must match detected content for stored and served files.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Upload files whose declared MIME disagrees with magic bytes; check what type is stored and later served.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Stored/served type is derived from content, not client declaration.",
+        "fail_conditions": [
+          "Client-declared MIME is trusted."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Derive type from sniffing; force safe Content-Type and X-Content-Type-Options when serving.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "FILE-005",
+      "category": "file-upload",
+      "title": "Dangerous extensions rejected",
+      "description": "Executable and script extensions (.php, .jsp, .aspx, .html, .svg with scripts, .htaccess) must be rejected or neutralized.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Upload each dangerous extension (with double extensions like .png.php) and attempt to execute or render it via the server.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Dangerous extensions are rejected, or stored inertly outside any execution path.",
+        "fail_conditions": [
+          "Any uploaded file executes or renders active content in the app's origin."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Allow-list safe extensions; store outside webroot; serve from a separate sandbox domain.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "FILE-006",
+      "category": "file-upload",
+      "title": "Archive extraction is safe",
+      "description": "Extracting user archives (zip/tar) risks path traversal (zip slip), symlinks, and resource exhaustion.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Upload archives containing ../ entries, absolute paths, symlinks, and deeply nested structures.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Extraction validates every entry path and rejects links escaping the target.",
+        "fail_conditions": [
+          "Any entry escapes the extraction directory or links resolve outside it."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Validate each entry before writing; resolve and confine paths; refuse symlinks or re-point them inside.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "FILE-007",
+      "category": "file-upload",
+      "title": "Decompression limits (zip bombs)",
+      "description": "Compression ratios and total extracted size must be capped.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Upload a small highly-compressed archive expanding to gigabytes and archives of archives.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Extraction aborts past ratio/size/depth caps.",
+        "fail_conditions": [
+          "Extraction consumes unbounded disk/memory."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Cap ratio, total extracted bytes, file count, and nesting depth before and during extraction.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "FILE-008",
+      "category": "file-upload",
+      "title": "Upload size limits enforced",
+      "description": "Per-file and per-request size caps must exist at proxy and app layers.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Upload files above the documented limit and chunked streams without Content-Length.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Oversized uploads are rejected early with 413.",
+        "fail_conditions": [
+          "Oversized uploads are accepted or crash the worker."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Set size limits at proxy and framework; stream to disk with caps.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "API-007"
+      ]
+    },
+    {
+      "id": "FILE-009",
+      "category": "file-upload",
+      "title": "Filenames sanitized",
+      "description": "Filenames with control chars, unicode tricks (RTL override), null bytes, and reserved names must be sanitized.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Upload names with \\x00, RTL characters, newlines, and OS-reserved names (CON, NUL, aux).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Names are sanitized or replaced with server-generated ids.",
+        "fail_conditions": [
+          "Hostile names are stored or echoed unsafely (header injection, UI spoofing)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Store with generated ids; keep the original name as metadata, sanitized for display.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "FILE-010",
+      "category": "file-upload",
+      "title": "Temporary upload files secured",
+      "description": "Temp files from uploads need 0600 perms, unpredictable names, and cleanup on failure paths.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Review upload temp handling; interrupt uploads and check leftover temp files and their permissions.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Temp files are private and always cleaned up.",
+        "fail_conditions": [
+          "Readable leftovers or predictable temp names exist."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use secure tempfile APIs; add cleanup in finally/scheduled jobs.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "VAULT-014"
+      ]
+    },
+    {
+      "id": "FILE-011",
+      "category": "file-upload",
+      "title": "Stored file permissions are restrictive",
+      "description": "Uploaded files on disk must not be executable or world-readable.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Check umask/mode of stored uploads and the execution policy of the storage directory.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Files are non-executable and owner-only readable as appropriate.",
+        "fail_conditions": [
+          "Uploads are executable or broadly readable on disk."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Set restrictive modes; mount storage noexec; serve via controller.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "FILE-012",
+      "category": "file-upload",
+      "title": "Private files are not publicly reachable",
+      "description": "Files in cloud buckets/storage must default to private; public access must be explicit and audited.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Enumerate storage buckets/containers and test anonymous access; attempt to guess object URLs of private files.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Anonymous access is denied by default; private objects need signed URLs.",
+        "fail_conditions": [
+          "Any private object is anonymously fetchable or listable."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Block public access at the bucket level; use short-lived signed URLs; disable listing.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "11.04"
+      ]
+    },
+    {
+      "id": "FILE-013",
+      "category": "file-upload",
+      "title": "Image/document processing sandboxed",
+      "description": "Parsers (ImageMagick, PDF tools, Office converters) have RCE history; isolate and patch them.",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review the processing pipeline: versions, sandboxing (seccomp/container/no network), and handling of crafted files; test known-safe adversarial samples.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Processing runs isolated, patched, and with resource limits.",
+        "fail_conditions": [
+          "Unpatched processors run unsandboxed on user files."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Update processors; sandbox with no network and tight resource limits; consider re-encoding pipelines.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "FILE-014",
+      "category": "file-upload",
+      "title": "File overwrite attacks prevented",
+      "description": "Uploads must not overwrite existing files (other users' files, config, code).",
+      "technologies": [
+        "file-upload"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Upload using filenames of existing objects (own and others'), and names that collide with app files.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Collisions are impossible (generated names) or rejected.",
+        "fail_conditions": [
+          "An upload overwrites an existing file."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Generate unique storage keys; reject client-chosen keys; version objects.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}
