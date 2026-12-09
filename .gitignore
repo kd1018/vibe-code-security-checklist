@@ -1,0 +1,13 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local reports and output from quick-check
+reports/
+*.log
+
+# Secrets must never be committed
+.env
+.env.*
