@@ -82,4 +82,4 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a v
 
 ## Support
 
-If this checklist helps you, you can support the project through [GitHub Sponsors](https://github.com/sponsors/kd1018).
+If this checklist helps you, you can support the project through [GitHub Sponsors](https://github.com/sponsors/kd1018) or [Buy Me a Coffee](https://buymeacoffee.com/kd1018).
