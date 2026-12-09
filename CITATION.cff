@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this checklist, please cite it."
+title: "Vibecoded Website Security Audit"
+type: software
+license: MIT
+version: 1.0.0
+date-released: 2026-12-09
+repository-code: "https://github.com/kd1018/vibe-code-security-checklist"
+keywords:
+  - security audit
+  - vibe coding
+  - web security
+  - OWASP
+  - application security
