@@ -1,35 +1,74 @@
 ---
 name: vibecoded-website-security-audit
-description: Audit a vibe-coded or AI-built website or web app for security problems. Use when the user asks to check, review, audit, or secure a website built with AI tools such as Cursor, Lovable, Bolt, Replit, v0, or ChatGPT, or mentions Supabase RLS, Firebase rules, exposed API keys, IDOR, XSS, Stripe webhooks, file uploads, SSRF, or prompt injection.
+description: Audit a vibe-coded or AI-built website, web app, API, or SaaS for security problems. Use when the user asks to check, review, audit, or secure an app built with AI tools such as Cursor, Lovable, Bolt, Replit, v0, or ChatGPT, or mentions Supabase RLS, Firebase rules, exposed API keys, IDOR, XSS, Stripe webhooks, file uploads, SSRF, custom API providers, or prompt injection.
 ---
 
 # Vibecoded Website Security Audit
 
-Run a structured security audit against the 18-part checklist in `checklists/`. Work only on systems the user owns or has written permission to test.
+Structured, evidence-based security auditing for real projects. The registry
+holds the original 199 checks (parts 01-18, unchanged) plus 207 technology-aware
+checks across 13 domains (architecture, auth, API, SSRF/custom providers,
+secrets, databases, uploads, Python/Flask, JS/Next.js, AI/LLM, payments,
+infrastructure, privacy). Work only on systems the user owns or has written
+permission to test.
 
-## Procedure
+## Operating modes
 
-1. **Confirm scope.** Ask which parts of the app are in scope: the code repo, the live URL, the database, and any AI features. Confirm written authorization for any active testing.
-2. **Prioritize.** Start with Parts 01 (secrets, auth, authorization), 02 (sessions), 03 (injection and XSS), 05 (payments), and 12 (databases). Then cover the rest based on the stack.
-3. **Run read-only checks first.** Search the repo for exposed secrets, certificate bypasses, and risky patterns. Run `tools/quick-check.sh` against the live URL if available.
-4. **Verify each check.** For each item, perform the verification method in the checklist and record evidence: the request, the response, or the file and line.
-5. **Report.** Group findings by severity (critical, high, medium, low). For each finding, give the check ID, the evidence, the impact, and a concrete fix with code where possible.
-6. **Retest.** After fixes, rerun the affected checks and mark them passed only with new evidence.
+- **MODE 1 - AUDIT ONLY (default).** Read files, analyze config, run safe
+  read-only checks, produce findings. Never modify project files.
+- **MODE 2 - APPROVED REMEDIATION.** Present findings and a prioritized plan,
+  wait for explicit user approval (an approval file naming finding IDs), then
+  apply small controlled fixes, re-run the audit, and compare before/after.
 
-## Output format
+## Workflow
 
-- Summary: number of checks run, passed, failed, and not applicable
-- Findings table: ID, severity, title, evidence, fix
-- Next steps: the top three actions in priority order
+1. **Confirm scope and authorization.** Ask which parts are in scope (repo,
+   live URL, database, AI features). Get written authorization before any live
+   testing. Never test third-party infrastructure.
+2. **Discover.** Run `python3 tools/project-discovery.py <target>` to detect
+   languages, frameworks, databases, auth, payments, AI components, and infra.
+   The engine selects applicable checks and records why others were skipped.
+3. **Run safe checks first.** `python3 tools/audit.py --target <path> --offline`
+   performs static, read-only verification. Add `--url <https://...>
+   --i-am-authorized` only with confirmed authorization; live checks are benign
+   GET/HEAD/OPTIONS probes only.
+4. **Verify manually what tools cannot.** Every applicable check without an
+   automated verifier is reported NOT VERIFIED with its manual method from
+   `checks/`. Work through them in severity order. A check is PASS only when
+   its pass condition is met with evidence.
+5. **Report.** The engine writes `audit-result.json` (machine-readable, CI
+   ready) and `audit-report.md` (executive summary, findings with evidence,
+   score with its formula and limitations, remediation roadmap).
+6. **Remediate only with approval.** In `--mode remediate`, the engine prints
+   the plan and changes nothing without `--approve-file`. Never weaken auth,
+   validation, encryption, or authorization to make a check pass.
+7. **Retest and compare.** Re-run the audit after fixes; use `--compare
+   previous.json` to show new, resolved, reopened, and unchanged findings.
 
-## Guardrails
+## Evidence rules
 
-- Never exfiltrate or store real customer data found during an audit. Describe it by type and location only.
-- Don't run exploit payloads against third-party services.
-- Treat any live secret found as compromised. Recommend rotation.
-- State clearly when a check couldn't be verified and why.
+- Record request/response, command output, or file:line for every result.
+- Secret values are always redacted; never display a complete secret.
+- Never claim a vulnerability without evidence, a pass without meeting the
+  pass condition, or full security from automated checks alone.
+
+## Safety rules (non-negotiable)
+
+- Test only what the user owns or authorized in writing.
+- Static and read-only checks first; no destructive payloads, no DoS testing,
+  no real customer data extraction.
+- Do not upload source or secrets to external scanners without consent.
+- Document every check that could not be performed safely.
 
 ## References
 
-- `checklists/`: the 18 audit parts with check IDs and pass conditions
-- `tools/quick-check.sh`: header, cookie, exposed-file, and secret checks
+- `checklists/`: the original 18 parts (human-readable source of truth)
+- `checks/original.json`: the same 199 checks, machine-readable (generated)
+- `checks/domains/`: 207 technology-aware checks with verification methods,
+  fail conditions, remediation, and retest steps
+- `tools/audit.py`: discovery, selection, safe checks, scoring, reporting,
+  comparison, remediation gating
+- `tools/secrets-scan.py`, `tools/dependency-audit.py`,
+  `tools/api-security-check.py`, `tools/report-generator.py`,
+  `tools/quick-check.sh`: focused helpers
+- `docs/limitations.md`: what this skill cannot prove
