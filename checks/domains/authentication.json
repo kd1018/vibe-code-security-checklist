@@ -1,0 +1,431 @@
+{
+  "domain": "B. Authentication and authorization (expanded)",
+  "notes": [
+    "Complements original parts 01 and 02; horizontal/vertical split made explicit per the brief."
+  ],
+  "checks": [
+    {
+      "id": "AUTH-001",
+      "category": "authentication-authorization",
+      "title": "Authentication bypass resistance",
+      "description": "Auth middleware must fail closed on malformed tokens, missing claims, disabled accounts, and unexpected algorithms.",
+      "technologies": [
+        "jwt"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Send requests with malformed/expired/alg=none tokens, missing claims, and disabled-account sessions; review the verification code path.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every invalid credential state is rejected with 401 and logged.",
+        "fail_conditions": [
+          "Any crafted credential state is accepted (algorithm confusion, missing expiry check, deleted-user tokens still valid)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use a vetted JWT/session library, pin accepted algorithms, check expiry and account status server-side.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.06",
+        "01.13"
+      ]
+    },
+    {
+      "id": "AUTH-002",
+      "category": "authentication-authorization",
+      "title": "Broken access control on every function",
+      "description": "Function-level authorization must be enforced server-side for every route, including those hidden from the UI.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "As a low-privilege test account, call every privileged function directly (delete user, change settings, export data).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every privileged function rejects non-privileged callers with 403.",
+        "fail_conditions": [
+          "Any privileged function executes for a low-privilege caller."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add a server-side authorization check at the start of every privileged handler; centralize the check.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.09"
+      ]
+    },
+    {
+      "id": "AUTH-003",
+      "category": "authentication-authorization",
+      "title": "IDOR/BOLA on indirect references",
+      "description": "Beyond numeric IDs: UUIDs, hashed IDs, slugs, and composite keys must all be ownership-checked.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two test accounts, substitute every identifier form (UUID, slug, hash, composite key) in URLs and bodies.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Cross-account access is denied for every identifier form.",
+        "fail_conditions": [
+          "Any non-numeric identifier form grants access without an ownership check."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enforce ownership filtering in the data-access layer, not per-route.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.07"
+      ]
+    },
+    {
+      "id": "AUTH-004",
+      "category": "authentication-authorization",
+      "title": "Privilege escalation paths blocked",
+      "description": "A user must not gain roles or tenant scope via profile updates, invitations, team management, or support tooling.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Attempt role/scope changes through every self-service surface (profile update, invite acceptance, team switch, API tokens).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Role and scope changes require a privileged actor and are audited.",
+        "fail_conditions": [
+          "Any self-service path changes own role or grants broader scope."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Restrict role fields to privileged endpoints; log and alert on role changes.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.08"
+      ]
+    },
+    {
+      "id": "AUTH-005",
+      "category": "authentication-authorization",
+      "title": "Horizontal authorization enforced",
+      "description": "Users of the same role must not access each other's data (same-level access control, distinct from privilege escalation).",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two same-role test accounts, exchange every object reference and confirm access is denied.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Same-role peers cannot read or modify each other's objects.",
+        "fail_conditions": [
+          "Any same-role cross-account access succeeds."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Filter queries by owner/tenant in the data layer; add per-object ownership checks.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.07"
+      ]
+    },
+    {
+      "id": "AUTH-006",
+      "category": "authentication-authorization",
+      "title": "Password reset flow is secure",
+      "description": "Reset tokens must be single-use, short-lived, random (128+ bits), delivered out-of-band, and must not reveal account existence.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Request resets; inspect token entropy and expiry; reuse a token; request resets for unknown accounts and compare responses.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Tokens are single-use, expire quickly, and responses are account-agnostic.",
+        "fail_conditions": [
+          "Tokens are reusable, long-lived, predictable, or responses enumerate accounts."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use a vetted reset flow: CSPRNG tokens, hashed at rest, single-use, 15-60 min expiry, uniform responses.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.12"
+      ]
+    },
+    {
+      "id": "AUTH-007",
+      "category": "authentication-authorization",
+      "title": "Session fixation prevented",
+      "description": "Session identifiers must rotate at login and privilege change; an attacker-planted session id must never become authenticated.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Capture the session cookie before login, authenticate, and check whether the same id is still valid afterward.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "A fresh session id is issued at login and at privilege change.",
+        "fail_conditions": [
+          "The pre-login session id remains valid after authentication."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Rotate the session identifier on every authentication state change.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "02.01"
+      ]
+    },
+    {
+      "id": "AUTH-008",
+      "category": "authentication-authorization",
+      "title": "Sessions expire and can be revoked",
+      "description": "Idle and absolute session lifetimes must be bounded, and logout/password-change must revoke sessions server-side.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Measure idle/absolute expiry; log out and replay the old session; change the password and replay sessions from other devices.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Expired or revoked sessions are rejected everywhere.",
+        "fail_conditions": [
+          "Old sessions keep working after logout or password change."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Store sessions server-side (or maintain a revocation list), bound lifetimes, revoke on security events.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "02.02"
+      ]
+    },
+    {
+      "id": "AUTH-009",
+      "category": "authentication-authorization",
+      "title": "Refresh tokens rotate and detect reuse",
+      "description": "Refresh tokens must rotate on use; presenting an old token must invalidate the whole chain (theft detection).",
+      "technologies": [
+        "jwt"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Refresh once, then replay the previous refresh token; observe whether the family is revoked.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Old refresh tokens are rejected and trigger chain revocation.",
+        "fail_conditions": [
+          "Old refresh tokens keep working indefinitely."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Implement rotating refresh tokens with reuse detection (e.g. token families).",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "AUTH-010",
+      "category": "authentication-authorization",
+      "title": "JWT validation is strict",
+      "description": "Signature, algorithm allow-list, expiry, not-before, issuer, and audience must all be validated on every JWT.",
+      "technologies": [
+        "jwt"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send alg=none, algorithm-confusion (RS256->HS256 with public key), expired, wrong-issuer, and wrong-audience tokens.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only fully valid tokens from the expected issuer/audience are accepted.",
+        "fail_conditions": [
+          "Any crafted token class is accepted."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use one vetted library, pin algorithms, set issuer/audience, reject alg=none.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-001"
+      ]
+    },
+    {
+      "id": "AUTH-011",
+      "category": "authentication-authorization",
+      "title": "Account recovery cannot be weakened",
+      "description": "Recovery paths (security questions, backup codes, support resets) must not be weaker than the primary authentication.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Enumerate every recovery path and compare its strength to primary auth; attempt recovery with guessed answers.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Recovery requires proof at least as strong as primary auth.",
+        "fail_conditions": [
+          "A recovery path authenticates with guessable or public information."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove weak recovery paths; require MFA or out-of-band proof for recovery.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "AUTH-012",
+      "category": "authentication-authorization",
+      "title": "MFA cannot be bypassed or downgraded",
+      "description": "MFA enrollment, verification, and disable must resist bypass: no skipping steps, no MFA-less session upgrade, rate-limited codes.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Attempt to reach post-MFA state without completing MFA; brute-force codes; disable MFA without re-authentication.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "MFA completion is required and tamper-evident; codes are rate-limited; disable requires re-auth.",
+        "fail_conditions": [
+          "Any path reaches authenticated state without MFA when MFA is enabled."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Track MFA state server-side per session; rate-limit verification; require step-up auth to change MFA.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-013"
+      ]
+    },
+    {
+      "id": "AUTH-013",
+      "category": "authentication-authorization",
+      "title": "Account enumeration resistance",
+      "description": "Login, registration, and reset responses must not reveal whether an account exists (timing or content).",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Compare responses and timing for existing vs non-existing accounts on login, register, and reset endpoints.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Responses and timing are indistinguishable.",
+        "fail_conditions": [
+          "Different messages or measurable timing differences reveal account existence."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Return uniform responses; equalize timing; use CAPTCHA/rate limits.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-006"
+      ]
+    },
+    {
+      "id": "AUTH-014",
+      "category": "authentication-authorization",
+      "title": "Brute-force and credential-stuffing protection",
+      "description": "Authentication endpoints need progressive rate limiting, lockout or throttling, and breached-password screening.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send repeated failed logins from one IP and for one account; observe throttling, lockout, and alerting.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Repeated failures trigger throttling/lockout and are alerted on.",
+        "fail_conditions": [
+          "Unbounded attempts succeed with no throttling or alert."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add per-account and per-IP progressive delays, lockout, and monitoring; screen against breached password lists.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.11"
+      ]
+    },
+    {
+      "id": "AUTH-015",
+      "category": "authentication-authorization",
+      "title": "Backend enforces authorization independently of frontend",
+      "description": "Hiding buttons is not authorization: every backend endpoint must re-verify permissions regardless of what the UI shows.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Call backend endpoints directly (curl/replay) for actions the UI hides from the test user's role.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "The backend denies every action the role is not allowed, even when the UI hides it.",
+        "fail_conditions": [
+          "Any hidden-but-callable action executes."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Move every authorization decision server-side; treat the frontend as untrusted.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.06",
+        "AUTH-002"
+      ]
+    },
+    {
+      "id": "AUTH-016",
+      "category": "authentication-authorization",
+      "title": "Tenant isolation in multi-tenant apps",
+      "description": "Every query, cache key, file path, and background job must be tenant-scoped; one tenant must never see another's data.",
+      "technologies": [
+        "multi-tenant"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two test tenants, attempt cross-tenant reads/writes via IDs, search, exports, caches, and shared queues.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All access is tenant-scoped and cross-tenant attempts fail closed.",
+        "fail_conditions": [
+          "Any cross-tenant data exposure or modification succeeds."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enforce tenant scope in the data-access layer (or DB RLS), scope caches and storage by tenant, add isolation tests.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "DB-006",
+        "17.06"
+      ]
+    }
+  ]
+}
