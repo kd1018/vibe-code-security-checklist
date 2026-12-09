@@ -1,0 +1,393 @@
+{
+  "domain": "K. Payments and business logic",
+  "notes": [],
+  "checks": [
+    {
+      "id": "PAY-001",
+      "category": "payments-business-logic",
+      "title": "Payment amounts computed server-side",
+      "description": "Amounts from client requests must never be trusted; recompute from server-side price data.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit checkout/payment requests with modified amounts and compare charged vs expected.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Charged amounts always derive from server-side data.",
+        "fail_conditions": [
+          "Any client-supplied amount is charged."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Recompute totals server-side from the price book; reject client amounts.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.01"
+      ]
+    },
+    {
+      "id": "PAY-002",
+      "category": "payments-business-logic",
+      "title": "Currency manipulation blocked",
+      "description": "Switching currency between quote and charge, or to a weaker currency at the same number, is a discount attack.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Attempt currency changes mid-flow and mismatched currency/amount pairs.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Currency is fixed server-side per price and validated end to end.",
+        "fail_conditions": [
+          "Any currency switch alters the effective price."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Bind currency to the priced item server-side; validate on every step.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PAY-003",
+      "category": "payments-business-logic",
+      "title": "Price tampering in line items blocked",
+      "description": "Per-item prices, discounts, and quantities must be revalidated server-side at charge time.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Modify line-item prices/discounts in requests; use negative and fractional quantities.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Server rebuilds the cart from its own data before charging.",
+        "fail_conditions": [
+          "Any tampered line item affects the charge."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Rebuild orders server-side; validate quantities as positive integers within bounds.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.02"
+      ]
+    },
+    {
+      "id": "PAY-004",
+      "category": "payments-business-logic",
+      "title": "Subscription/tier bypass prevented",
+      "description": "Premium features must check current subscription state server-side on every access, not just at login or in the UI.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With an expired/free test account, call premium endpoints and use premium UI paths directly.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every premium access is denied without a valid entitlement.",
+        "fail_conditions": [
+          "Any premium feature works without entitlement."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Check entitlements server-side per request; sync state from the payment provider.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.04"
+      ]
+    },
+    {
+      "id": "PAY-005",
+      "category": "payments-business-logic",
+      "title": "Webhook signature verification",
+      "description": "Payment webhooks must verify provider signatures on the raw request body before processing.",
+      "technologies": [
+        "payments",
+        "stripe"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Send webhooks with missing/invalid signatures and with re-serialized bodies; review verification code.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Unsigned or badly-signed events are rejected; verification uses the raw body.",
+        "fail_conditions": [
+          "Any unverified event is processed."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Verify provider signatures on the raw body with constant-time comparison.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.07"
+      ]
+    },
+    {
+      "id": "PAY-006",
+      "category": "payments-business-logic",
+      "title": "Webhook replay protection",
+      "description": "Processed webhook event ids must be recorded so replays cannot re-trigger effects.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Replay a valid captured webhook event; check for duplicate side effects.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Duplicate event ids are processed at most once.",
+        "fail_conditions": [
+          "A replayed event repeats side effects (double credit, double fulfillment)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Store processed event ids; make handlers idempotent.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.08"
+      ]
+    },
+    {
+      "id": "PAY-007",
+      "category": "payments-business-logic",
+      "title": "No duplicate payment processing",
+      "description": "Retries and double-submits must not double-charge: idempotency keys end to end.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit the same payment request concurrently and repeatedly with the same idempotency key.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Exactly one charge results per logical operation.",
+        "fail_conditions": [
+          "Duplicate charges occur on retry/double-submit."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use provider idempotency keys and unique constraints on payment records.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.06"
+      ]
+    },
+    {
+      "id": "PAY-008",
+      "category": "payments-business-logic",
+      "title": "Race conditions in payment state",
+      "description": "Concurrent requests must not create inconsistent states (paid+refunded, double-spend of credits).",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Fire concurrent confirm/refund/consume operations on one order or balance.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "State transitions are atomic and consistent under concurrency.",
+        "fail_conditions": [
+          "Any interleaving yields an impossible or exploitable state."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use DB transactions/locking or state machines with atomic transitions.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.06"
+      ]
+    },
+    {
+      "id": "PAY-009",
+      "category": "payments-business-logic",
+      "title": "Coupon and discount abuse prevented",
+      "description": "Coupons need usage limits enforced atomically, per-user rules, and no stacking beyond policy.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Redeem concurrently, from multiple accounts, and stacked beyond policy.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Limits hold under concurrency and across accounts.",
+        "fail_conditions": [
+          "Any limit is bypassed."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enforce limits with DB constraints and atomic redemption.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.05"
+      ]
+    },
+    {
+      "id": "PAY-010",
+      "category": "payments-business-logic",
+      "title": "Refunds authorized and audited",
+      "description": "Refund paths (admin tools, self-service, APIs) need strict authorization and audit trails.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Attempt refunds as a regular user and as support without the right role; check audit records.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only authorized roles can refund; every refund is audited.",
+        "fail_conditions": [
+          "Any unauthorized refund succeeds or goes unaudited."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Restrict refund permissions; require reason codes; alert on refund anomalies.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PAY-011",
+      "category": "payments-business-logic",
+      "title": "Order ownership validated",
+      "description": "Order, invoice, and receipt objects must be ownership-checked like any other object (IDOR on orders).",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two test accounts, access each other's orders/invoices/receipts by id and via exports.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Cross-account order access is denied everywhere.",
+        "fail_conditions": [
+          "Any order object is accessible cross-account."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Scope order queries by owner; check ownership on every order endpoint.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.07"
+      ]
+    },
+    {
+      "id": "PAY-012",
+      "category": "payments-business-logic",
+      "title": "Server-side price verification at fulfillment",
+      "description": "Fulfillment (download, shipping, credits) must verify the paid state from the provider/database, not from success URLs or client flags.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Reach fulfillment paths directly without paying (success URL, webhook-less confirm, client flag flips).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Fulfillment requires verified payment state server-side.",
+        "fail_conditions": [
+          "Any path fulfills without verified payment."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Gate fulfillment on provider-verified payment records only.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.09"
+      ]
+    },
+    {
+      "id": "PAY-013",
+      "category": "payments-business-logic",
+      "title": "Idempotency across the payment flow",
+      "description": "Beyond charges: order creation, email sending, and entitlement grants must be idempotent.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Retry each step of the flow (network retry simulation) and count side effects.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each logical step happens exactly once under retries.",
+        "fail_conditions": [
+          "Duplicate orders/emails/entitlements result from retries."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add idempotency keys per step; dedupe on natural keys.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "PAY-007"
+      ]
+    },
+    {
+      "id": "PAY-014",
+      "category": "payments-business-logic",
+      "title": "Payment state machine consistency",
+      "description": "States like pending/paid/failed/refunded need valid transitions only, enforced atomically.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Attempt invalid transitions (refund before paid, reuse of a failed payment, double capture).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only valid transitions are possible; invalid ones are rejected and logged.",
+        "fail_conditions": [
+          "Any invalid transition succeeds."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Model payment state explicitly; enforce transitions in one atomic code path.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}
