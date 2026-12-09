@@ -2,26 +2,37 @@
   <img src="assets/brand/banner.png" alt="Vibe Code Security Checklist - security audit engine for AI-built apps" width="100%" />
 </p>
 
+<h1 align="center">Vibe Code Security Checklist</h1>
+
+<p align="center">
+  <em>Find what's exposed in your AI-built app before your users do.</em>
+</p>
+
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-F5B544?style=for-the-badge" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/checks-406-34D399?style=for-the-badge" alt="Checks: 406" />
   <img src="https://img.shields.io/badge/python-3.8%2B-22D3EE?style=for-the-badge" alt="Python 3.8+" />
 </p>
 
-# Vibe Code Security Checklist
+<p align="center">
+  <img src="assets/readme/1-hero.png" width="880" alt="406 security checks, 18 original checklist parts, 13 technology domains, zero dependencies. Built for builders, evidence not guesses, safe by default.">
+</p>
 
-**A security audit skill and engine for vibe-coded websites, AI-built web apps, APIs, and SaaS MVPs.**
+<p align="center">
+  <strong>A security audit skill and engine for vibe-coded websites, AI-built web apps, APIs and SaaS MVPs.</strong>
+</p>
 
-Built for founders, indie hackers, and developers who shipped an app with Cursor, Lovable, Bolt, Replit, v0, or ChatGPT and want to know what's exposed before users find it. The registry covers the original 199 checks across 18 parts (Supabase/Firebase rules, exposed keys, IDOR, Stripe webhooks, uploads, SSRF, prompt injection) plus 207 technology-aware checks across 13 domains, with an audit engine that discovers your stack, selects the checks that apply, runs safe verification, and reports with evidence.
+---
 
-## What's in the box
+You shipped an app with Cursor, Lovable, Bolt, Replit, v0 or ChatGPT. It works. Is it safe?
 
-- `checklists/` - the original 18 Markdown parts (199 checks, unchanged)
-- `checks/` - machine-readable registry: `original.json` (generated from the Markdown, verifiably in sync) + `domains/` (207 new checks with verification methods, fail conditions, remediation, retest steps)
-- `engine/` - stdlib-only Python audit engine: discovery, selection, scanners (with secret redaction), scoring, reporting, comparison, approval-gated remediation
-- `tools/` - CLIs: `audit.py`, `project-discovery.py`, `secrets-scan.py`, `dependency-audit.py`, `api-security-check.py`, `report-generator.py`, `quick-check.sh`
-- `tests/` - unit, integration, and security-regression tests with a synthetic vulnerable fixture
-- `examples/` - a real generated report and a CI workflow template
+This repo answers that. It finds your stack, picks the checks that apply, runs safe verification, and hands back a ranked list of what to fix first, with evidence.
+
+## How an audit works
+
+<p align="center">
+  <img src="assets/readme/2-flow.png" width="880" alt="Four steps: 1 Discover the stack, 2 Select the checks that apply, 3 Verify with safe scanners, 4 Report with score, evidence and roadmap.">
+</p>
 
 ## Quick start
 
@@ -39,13 +50,19 @@ python3 tools/audit.py --target ./your-project --url https://yourapp.example --i
 python3 tools/audit.py --target ./your-project --mode remediate --approve-file approvals.json
 ```
 
-Outputs land in `audit-output/`: `audit-result.json` (machine-readable, CI-ready), `audit-report.md` (executive summary, evidence, score, roadmap). Compare two audits with `--compare previous.json`.
+Outputs land in `audit-output/`: `audit-result.json` (machine-readable, CI-ready) and `audit-report.md` (executive summary, evidence, score, roadmap). Compare two audits with `--compare previous.json`.
 
 **Requirements:** Python 3.8+ (stdlib only). Optional tools are detected and used when present: gitleaks, pip-audit, osv-scanner, npm. Missing tools are reported as NOT VERIFIED with install guidance, never silently skipped.
 
 **Windows, Linux, macOS:** the engine and tools are pure Python with no shell assumptions; `quick-check.sh` needs bash (Git Bash/WSL on Windows).
 
-## The 18 original parts
+## What it covers
+
+<p align="center">
+  <img src="assets/readme/3-cover.png" width="880" alt="18 original checklist parts (199 checks) and 13 technology domains (207 checks), from secrets and auth to AI features, payments and infrastructure.">
+</p>
+
+Original parts, each a Markdown checklist:
 
 | Part | Area | Checks |
 |---|---|:---:|
@@ -68,13 +85,24 @@ Outputs land in `audit-output/`: `audit-result.json` (machine-readable, CI-ready
 | [17](checklists/17-ai-llm.md) | AI and LLM features | 11 |
 | [18](checklists/18-content-operations-process.md) | Content, operations, process | 11 |
 
-## The 13 new domains
+On top of these, 13 technology domains (207 checks) cover architecture, expanded auth, API security, SSRF and custom API providers, secrets and credential vaults, databases, file uploads, Python/Flask, JavaScript/Next.js, AI/LLM, payments, infrastructure/DevSecOps, and privacy. Each check carries an ID, severity, automation class, verification method, expected secure behavior, fail conditions, evidence requirements, remediation, and retest steps (`schemas/schemas.json`).
 
-Architecture and attack surface (12), expanded auth (16), API security (19), SSRF and custom API providers (18), secrets and credential vaults (16), databases (17), file uploads (14), Python/Flask (18), JavaScript/Next.js (19), AI/LLM (18), payments (14), infrastructure/DevSecOps (16), privacy (10). Each check carries an ID, severity, automation class, verification method, expected secure behavior, fail conditions, evidence requirements, remediation, and retest steps (`schemas/schemas.json`).
+## Scoring, honestly, and safe by default
 
-## Scoring, honestly
+<p align="center">
+  <img src="assets/readme/4-safe.png" width="880" alt="PASS counts in the score; FAIL and NOT VERIFIED stay in the denominator. Three modes: offline, live with explicit authorization, remediate only with an approval file.">
+</p>
 
-The score weights applicable checks by severity and counts only verified PASS results in the numerator; FAIL and NOT VERIFIED both stay in the denominator, so unverified checks lower the score instead of disappearing. The formula and its limitations print in every report. A score is not a guarantee of security; see [docs/limitations.md](docs/limitations.md).
+The score weights applicable checks by severity and counts only verified PASS results in the numerator. FAIL and NOT VERIFIED both stay in the denominator, so unverified checks lower the score instead of disappearing. The formula and its limitations print in every report. A score is not a guarantee of security; see [docs/limitations.md](docs/limitations.md).
+
+## What's in the box
+
+- `checklists/` - the original 18 Markdown parts (199 checks, unchanged)
+- `checks/` - machine-readable registry: `original.json` (generated from the Markdown, verifiably in sync) and `domains/` (207 new checks)
+- `engine/` - stdlib-only Python audit engine: discovery, selection, scanners (with secret redaction), scoring, reporting, comparison, approval-gated remediation
+- `tools/` - CLIs: `audit.py`, `project-discovery.py`, `secrets-scan.py`, `dependency-audit.py`, `api-security-check.py`, `report-generator.py`, `quick-check.sh`
+- `tests/` - unit, integration, and security-regression tests with a synthetic vulnerable fixture
+- `examples/` - a real generated report and a CI workflow template
 
 ## CI integration
 
