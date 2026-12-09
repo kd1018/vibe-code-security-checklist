@@ -1,0 +1,51 @@
+# Example CI security workflow for a project that adopts this audit skill.
+# Copy into your project's .github/workflows/. Read-only; uploads only the
+# redacted report artifacts. Informational findings never fail the build;
+# set FAIL_ON to the lowest severity that should break the build.
+name: security-audit
+on:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1" # weekly, off-peak
+
+permissions:
+  contents: read
+
+env:
+  FAIL_ON: HIGH # CRITICAL | HIGH | MEDIUM | LOW
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Secret scanning (gitleaks)
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Dependency audit (Python)
+        run: |
+          pipx run pip-audit --progress-spinner off || true
+
+      - name: Static security audit
+        run: |
+          git clone --depth 1 https://github.com/kd1018/vibe-code-security-checklist /tmp/audit-skill
+          python3 /tmp/audit-skill/tools/audit.py \
+            --target . --output audit-output --offline \
+            --fail-on "$FAIL_ON"
+
+      - name: Upload report artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: security-audit-report
+          path: audit-output/
+          retention-days: 30
