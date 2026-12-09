@@ -436,7 +436,7 @@ def scan_supabase_rls(target):
                        or "route." in os.path.basename(norm) or "actions" in norm)
         is_client = text.lstrip().startswith(("'use client'", '"use client"')) or norm.endswith((".html", ".jsx", ".vue"))
         for lineno, line in enumerate(text.splitlines(), 1):
-            if svc.search(line) and "NEXT_PUBLIC" in line:
+            if svc.search(line) and re.search(r"NEXT_PUBLIC_[A-Z0-9_]*SERVICE[_-]?ROLE", line, re.I):
                 results.append(_result(
                     "DB-006", "FAIL", "HIGH",
                     "service_role key exposed through a NEXT_PUBLIC_ variable at %s:%d" % (rel, lineno),
