@@ -3,6 +3,5 @@
   "MD013": false,
   "MD033": false,
   "MD041": false,
-  "MD034": false,
-  "ignore": ["examples/example-report.md"]
+  "MD034": false
 }
