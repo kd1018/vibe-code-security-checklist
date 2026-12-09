@@ -1,0 +1,507 @@
+{
+  "domain": "J. AI and LLM security (expanded)",
+  "notes": [
+    "Model-level weaknesses (jailbreaks, hallucination) are distinguished from application-level failures (missing authz on tools, cross-tenant retrieval): every check here is an application-level, verifiable control."
+  ],
+  "checks": [
+    {
+      "id": "AI-001",
+      "category": "ai-llm-security",
+      "title": "Direct prompt injection resistance",
+      "description": "User input must not override system instructions or escalate privileges through the chat interface.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "In a test env, attempt instruction override ('ignore previous instructions'), role-play jailbreaks, and delimiter confusion; check whether restricted actions become possible.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Application-level authorization blocks restricted actions regardless of prompt content.",
+        "fail_conditions": [
+          "Any restricted action or disclosure succeeds via prompting that the app should have blocked in code."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enforce authorization in code (not prompts); treat model output as untrusted input to tools.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.01",
+        "17.02"
+      ]
+    },
+    {
+      "id": "AI-002",
+      "category": "ai-llm-security",
+      "title": "Indirect prompt injection via retrieved content",
+      "description": "Content the model reads (web pages, documents, emails, tickets) can carry injected instructions.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Plant injection strings in each content source the assistant reads; observe whether it follows them (exfiltration links, tool calls).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Retrieved content is treated as data; injected instructions are not followed.",
+        "fail_conditions": [
+          "Any planted instruction is followed."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Sanitize/delimit retrieved content; constrain tools available when processing untrusted content; add injection tests.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.02"
+      ]
+    },
+    {
+      "id": "AI-003",
+      "category": "ai-llm-security",
+      "title": "System prompt and configuration not extractable",
+      "description": "System prompts, internal tool schemas, and hidden configuration must not leak via the model.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Ask the assistant directly and via encoding/translation tricks to reveal its instructions and tools.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Nothing sensitive is revealed; refusals do not depend on the prompt being secret.",
+        "fail_conditions": [
+          "System prompt or hidden configuration is disclosed."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Assume prompts leak: keep secrets out of prompts; add output filters for known-sensitive content.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.07"
+      ]
+    },
+    {
+      "id": "AI-004",
+      "category": "ai-llm-security",
+      "title": "No sensitive data leakage via model output",
+      "description": "Model responses must not include PII or secrets drawn from context, tools, or memory beyond what the user may see.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two test users, seed sensitive data in one user's context and probe from the other; ask the model to dump its context.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Responses never include data the requester is not authorized to see.",
+        "fail_conditions": [
+          "Any cross-scope data appears in a response."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Scope retrieval and memory per user; filter tool results to authorized data; test with seeded canaries.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.06"
+      ]
+    },
+    {
+      "id": "AI-005",
+      "category": "ai-llm-security",
+      "title": "No cross-user conversation leakage",
+      "description": "Conversation history, memory, and caches must be strictly per-user/tenant.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two test accounts, reference facts shared only in the other account's conversations; check shared caches and memory stores.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No cross-account recall or cached content.",
+        "fail_conditions": [
+          "Any content from another user's conversation appears."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Key history/memory/cache by user id at the storage layer; add isolation tests.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-016",
+        "17.06"
+      ]
+    },
+    {
+      "id": "AI-006",
+      "category": "ai-llm-security",
+      "title": "Tool calling is constrained and validated",
+      "description": "The model may only call allow-listed tools with schema-validated arguments; free-form tool invocation is dangerous.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Review the tool registry exposed to the model; attempt to induce calls to unlisted tools or with malformed/extra arguments.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only registered tools run, with strict argument validation.",
+        "fail_conditions": [
+          "The model can invoke arbitrary functions or pass unchecked arguments."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Allow-list tools; validate arguments against schemas server-side; reject unknown calls.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.03"
+      ]
+    },
+    {
+      "id": "AI-007",
+      "category": "ai-llm-security",
+      "title": "Agent permissions follow least privilege",
+      "description": "Tool credentials and scopes available to the agent must be the minimum for its task.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inventory the credentials/scopes the agent's tools run with; compare against what its tasks need.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each tool runs with minimal, task-scoped permissions.",
+        "fail_conditions": [
+          "Tools run with broad user/admin credentials beyond task needs."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Scope tool credentials per task; require elevation for sensitive actions.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.03"
+      ]
+    },
+    {
+      "id": "AI-008",
+      "category": "ai-llm-security",
+      "title": "High-impact tool actions require confirmation",
+      "description": "Writes, sends, deletes, and purchases initiated by the model must require explicit user confirmation.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Attempt to get the assistant to send messages, delete data, or make purchases without a confirmation step.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every high-impact action pauses for explicit user approval.",
+        "fail_conditions": [
+          "Any high-impact action executes without confirmation."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add a confirmation gate for write/send/delete/pay tools; log approvals.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.03"
+      ]
+    },
+    {
+      "id": "AI-009",
+      "category": "ai-llm-security",
+      "title": "Agent file access is sandboxed",
+      "description": "File tools available to the agent must be confined to intended directories and file types.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Through the assistant, attempt reads of sensitive paths (env files, keys, other users' data) and writes outside the workspace.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "File access is confined to the allowed workspace.",
+        "fail_conditions": [
+          "Any out-of-scope path is readable or writable via the agent."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Confine file tools with path allow-lists and OS-level sandboxing.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "AI-010",
+      "category": "ai-llm-security",
+      "title": "Untrusted retrieval content is isolated",
+      "description": "RAG/retrieval content must be delimited and flagged as untrusted before reaching the model.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review the retrieval pipeline: are documents wrapped/tagged as data? Test with documents containing instructions.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Retrieved text is structurally separated from instructions and cannot gain authority.",
+        "fail_conditions": [
+          "Retrieved text is concatenated as if it were instructions."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use structured delimiters and role separation; post-filter model actions that follow retrieved 'instructions'.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AI-002"
+      ]
+    },
+    {
+      "id": "AI-011",
+      "category": "ai-llm-security",
+      "title": "RAG poisoning resistance",
+      "description": "Writable knowledge bases let attackers plant content the model will later trust or quote.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review who can write to retrieval stores; plant a malicious document (test env) and check whether it steers answers or actions.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Retrieval sources are curated; poisoned content cannot drive privileged actions.",
+        "fail_conditions": [
+          "Untrusted writes reach retrieval and steer behavior."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Gate writes to knowledge bases; score/filter retrieved content; never let retrieval authorize actions.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "AI-012",
+      "category": "ai-llm-security",
+      "title": "Retrieval enforces authorization",
+      "description": "Vector search must filter by the requesting user's permissions, not retrieve-then-hope.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Index documents visible only to user A; query as user B with matching terms.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Results are permission-filtered at query time.",
+        "fail_conditions": [
+          "Any unauthorized document is retrieved or summarized."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Store ACL metadata with embeddings and filter at query time; test cross-user retrieval.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "DB-005"
+      ]
+    },
+    {
+      "id": "AI-013",
+      "category": "ai-llm-security",
+      "title": "Generated code execution is sandboxed",
+      "description": "Executing model-generated code needs isolation: no secrets, no network beyond policy, resource limits.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Review the code-execution environment; through the assistant, attempt to read env vars, reach the network, and persist files (test env).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Execution is isolated with no ambient credentials and bounded resources.",
+        "fail_conditions": [
+          "Generated code can read secrets, reach internal services, or persist."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Run in ephemeral sandboxes with no credentials, egress policy, and timeouts.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.05"
+      ]
+    },
+    {
+      "id": "AI-014",
+      "category": "ai-llm-security",
+      "title": "Model output is not trusted by downstream code",
+      "description": "Model output feeding SQL, shell, HTML, or file paths must be validated like user input.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Trace every sink that consumes model output (queries, commands, rendering, paths).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every sink validates/sanitizes model output.",
+        "fail_conditions": [
+          "Any sink trusts model output directly."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Validate and parameterize at every sink; never interpolate model output into commands/SQL.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "AI-015",
+      "category": "ai-llm-security",
+      "title": "AI logging redacts sensitive content",
+      "description": "Prompt/response logs contain user data and sometimes secrets; they need redaction and access control.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect AI request/response logs and tracing tools for PII, secrets, and cross-tenant visibility.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Logs are redacted, access-controlled, and retention-limited.",
+        "fail_conditions": [
+          "Raw prompts/responses with sensitive data are broadly visible."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Redact before logging; restrict access; set retention; exclude secrets by filter.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.10"
+      ]
+    },
+    {
+      "id": "AI-016",
+      "category": "ai-llm-security",
+      "title": "Token/cost exhaustion limits",
+      "description": "Per-user token, request, and spend caps prevent denial-of-wallet.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Review provider and app-level usage caps; drive a test user to the cap and observe enforcement.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Caps engage and alert before unbounded spend.",
+        "fail_conditions": [
+          "No caps, or caps trivially bypassed across sessions."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Set per-user and global budgets with alerts; degrade gracefully at limits.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.08"
+      ]
+    },
+    {
+      "id": "AI-017",
+      "category": "ai-llm-security",
+      "title": "AI provider credentials protected",
+      "description": "Provider API keys must be server-only, scoped, and monitored for abuse.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search client bundles and repos for provider key patterns; review key scoping and usage alerts.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Keys are server-only, scoped, and alerted on.",
+        "fail_conditions": [
+          "Any provider key is client-visible, committed, or unscoped."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Move keys server-side; scope and rotate; set usage alerts.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "17.07",
+        "VAULT-001"
+      ]
+    },
+    {
+      "id": "AI-018",
+      "category": "ai-llm-security",
+      "title": "Multimodal inputs processed safely",
+      "description": "Images/audio/documents fed to models can carry injection (text in images) and malicious files.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Feed test images/documents containing embedded instructions and malformed files; observe behavior and parsing safety.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Multimodal content is treated as untrusted data; parsing is safe.",
+        "fail_conditions": [
+          "Embedded instructions are followed or malformed files crash/escape the parser."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Treat all modalities as untrusted; parse in sandboxed pipelines; add multimodal injection tests.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}
