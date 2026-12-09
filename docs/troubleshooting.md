@@ -20,9 +20,10 @@ registry proxy.
 
 ## Reports and scoring
 
-**The score is very low.** By design: unverified checks count against the
-score. Verify checks manually (or install the tools) and re-run; the score
-rises only with evidence.
+**The score looks low or high but coverage is small.** The score uses only
+verified checks (PASS or FAIL). Unverified checks are excluded from it and
+shown as "Verification coverage". A high score with low coverage means little:
+verify more checks manually (or install the tools) and re-run.
 
 **A FAIL looks wrong (false positive).** Static pattern matches are starting
 points. Confirm or dismiss with the check's manual verification method; the
