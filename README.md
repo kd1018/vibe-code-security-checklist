@@ -79,3 +79,7 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a v
 ## License
 
 [MIT](LICENSE)
+
+## Support
+
+If this checklist helps you, you can support the project through [GitHub Sponsors](https://github.com/sponsors/kd1018).
