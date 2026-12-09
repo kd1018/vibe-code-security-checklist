@@ -90,10 +90,10 @@ On top of these, 13 technology domains (207 checks) cover architecture, expanded
 ## Scoring, honestly, and safe by default
 
 <p align="center">
-  <img src="assets/readme/4-safe.png" width="880" alt="PASS counts in the score; FAIL and NOT VERIFIED stay in the denominator. Three modes: offline, live with explicit authorization, remediate only with an approval file.">
+  <img src="assets/readme/4-safe.png" width="880" alt="Score uses verified checks only (PASS or FAIL); NOT VERIFIED is reported as coverage. Three modes: offline, live with explicit authorization, remediate only with an approval file.">
 </p>
 
-The score weights applicable checks by severity and counts only verified PASS results in the numerator. FAIL and NOT VERIFIED both stay in the denominator, so unverified checks lower the score instead of disappearing. The formula and its limitations print in every report. A score is not a guarantee of security; see [docs/limitations.md](docs/limitations.md).
+The score weights applicable checks by severity and counts PASS results in the numerator and verified (PASS or FAIL) checks in the denominator. Only verified checks (PASS or FAIL) count; NOT VERIFIED checks are excluded from the score and shown separately as a coverage percentage, so a low-coverage score is never mistaken for a full assessment. The formula and its limitations print in every report. A score is not a guarantee of security; see [docs/limitations.md](docs/limitations.md).
 
 ## What's in the box
 

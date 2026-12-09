@@ -18,10 +18,12 @@ ROADMAP_BUCKETS = [
 
 _SCORE_FORMULA = (
     "score = 100 x (sum of severity weights of PASS results) / "
-    "(sum of severity weights of all applicable, non-INFORMATIONAL checks). "
-    "Weights: CRITICAL=10, HIGH=5, MEDIUM=2, LOW=1. FAIL and NOT_VERIFIED both "
-    "contribute 0 to the numerator but stay in the denominator, so unverified "
-    "checks lower the score instead of being excluded."
+    "(sum of severity weights of VERIFIED checks, i.e. PASS or FAIL, "
+    "excluding INFORMATIONAL). Weights: CRITICAL=10, HIGH=5, MEDIUM=2, LOW=1. "
+    "NOT_VERIFIED and NOT_APPLICABLE checks are excluded from the score; "
+    "they are reported separately as coverage (verified weight / applicable weight) "
+    "so a low-coverage score is never mistaken for a full assessment. "
+    "If no check could be verified the score is not computed."
 )
 
 _SCORE_LIMITATIONS = (
@@ -140,17 +142,24 @@ def summarize(applicable, skipped, counters):
 def score(applicable, findings):
     status_by_check = {f["check_id"]: f["status"] for f in findings}
     passed_weight = 0
+    verified_weight = 0
     total_weight = 0
     for check in applicable:
         if check["severity"] == "INFORMATIONAL":
             continue
         weight = SEVERITY_WEIGHTS[check["severity"]]
         total_weight += weight
-        if status_by_check.get(check["id"]) == "PASS":
+        status = status_by_check.get(check["id"])
+        if status == "PASS":
             passed_weight += weight
-    value = round(100.0 * passed_weight / total_weight, 1) if total_weight else None
+            verified_weight += weight
+        elif status == "FAIL":
+            verified_weight += weight
+    value = round(100.0 * passed_weight / verified_weight, 1) if verified_weight else None
+    coverage = round(100.0 * verified_weight / total_weight, 1) if total_weight else 0.0
     return {
         "value": value if value is not None else -1,
+        "coverage": coverage,
         "formula": _SCORE_FORMULA,
         "limitations": _SCORE_LIMITATIONS,
     }
@@ -257,7 +266,12 @@ def to_markdown(result):
                  + ", ".join("%s=%d" % (sev, by_sev[sev]) for sev in SEVERITIES))
     score = result["score"]
     if score["value"] >= 0:
-        lines.append("- Security score: **%.1f / 100**" % score["value"])
+        lines.append("- Security score (verified checks only): **%.1f / 100**" % score["value"])
+    else:
+        lines.append("- Security score: not computed (no check could be verified)")
+    lines.append("- Verification coverage: **%.1f%%** of applicable severity weight. "
+                 "A score with low coverage says little about the unverified checks."
+                 % score.get("coverage", 0.0))
     lines.append("")
     lines.append("Top recommendations:")
     failures = [f for f in result["findings"] if f["status"] == "FAIL"]

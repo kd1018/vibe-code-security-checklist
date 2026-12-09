@@ -46,8 +46,10 @@ class TestNoPassByDefault(unittest.TestCase):
         # A finding built with NOT_VERIFIED must keep that status through scoring.
         applicable = [{"id": "01.01", "severity": "CRITICAL"}]
         findings = [{"check_id": "01.01", "status": "NOT_VERIFIED", "severity": "CRITICAL"}]
-        self.assertEqual(report.score(applicable, findings)["value"], 0.0)
+        self.assertEqual(report.score(applicable, findings)["value"], -1)
         findings[0]["status"] = "NOT_APPLICABLE"
+        self.assertEqual(report.score(applicable, findings)["value"], -1)
+        findings[0]["status"] = "FAIL"
         self.assertEqual(report.score(applicable, findings)["value"], 0.0)
 
     def test_redaction_covers_all_pattern_classes(self):

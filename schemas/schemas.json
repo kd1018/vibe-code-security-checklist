@@ -81,6 +81,7 @@
         "required": ["value", "formula", "limitations"],
         "properties": {
           "value": {"type": "number"},
+          "coverage": {"type": "number"},
           "formula": {"type": "string"},
           "limitations": {"type": "string"}
         },

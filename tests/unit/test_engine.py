@@ -82,10 +82,22 @@ class TestScoring(unittest.TestCase):
         return report.score(applicable, findings)
 
     def test_not_verified_not_counted_as_pass(self):
-        self.assertEqual(self._result(("NOT_VERIFIED", "NOT_VERIFIED"))["value"], 0.0)
+        # Nothing verified: no score is computed (-1), never a fake 0 or 100.
+        r = self._result(("NOT_VERIFIED", "NOT_VERIFIED"))
+        self.assertEqual(r["value"], -1)
+        self.assertEqual(r["coverage"], 0.0)
+
+    def test_not_verified_excluded_from_denominator(self):
+        r = self._result(("PASS", "NOT_VERIFIED"))
+        self.assertEqual(r["value"], 100.0)
+        self.assertEqual(r["coverage"], 50.0)
+
+    def test_fail_still_lowers_score(self):
+        self.assertEqual(self._result(("PASS", "FAIL"))["value"], 50.0)
+        self.assertEqual(self._result(("FAIL", "NOT_VERIFIED"))["value"], 0.0)
 
     def test_not_applicable_not_counted_as_pass(self):
-        self.assertEqual(self._result(("NOT_APPLICABLE", "PASS"))["value"], 50.0)
+        self.assertEqual(self._result(("NOT_APPLICABLE", "PASS"))["value"], 100.0)
 
     def test_all_pass_is_100(self):
         self.assertEqual(self._result(("PASS", "PASS"))["value"], 100.0)

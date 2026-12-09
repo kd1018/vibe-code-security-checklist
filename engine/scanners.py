@@ -40,6 +40,34 @@ SECRET_PATTERNS = [
 REDACTION_PATTERNS = [p for _name, p, _conf in SECRET_PATTERNS]
 
 
+_PLACEHOLDER_RE = re.compile(
+    r"(?i)^(?:"
+    r"<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}|%[A-Za-z_]+%|\$[A-Z_]+|"          # <your-key>, ${VAR}, {{var}}, %VAR%, $VAR
+    r"(?:process\.env|os\.environ|os\.getenv|import\.meta\.env|env\.)\S*|"   # reads from environment
+    r"[a-z_-]*(?:x{3,}|\*{3,}|\.{3,}|-{3,})\S*|"                               # re_xxxx, sk-****
+    r"(?:your|my|example|sample|dummy|fake|test|placeholder|changeme|change[-_]?me|replace|insert|todo|none|null|undefined|empty)[-_a-z0-9]*"
+    r")$")
+_PLACEHOLDER_HINT = re.compile(
+    r"(?i)(x{4,}|\*{4,}|<[^>]+>|your[-_ ]?(?:api[-_ ]?)?(?:key|token|secret)|"
+    r"example|placeholder|changeme|dummy|\.\.\.)")
+
+
+def is_placeholder(value):
+    """True for documentation placeholders such as re_xxxx, <your-key>, ${VAR}."""
+    v = (value or "").strip().strip("'\"`,;)")
+    if not v:
+        return True
+    if _PLACEHOLDER_RE.match(v):
+        return True
+    # a value made of one repeated character, or an obvious sample marker
+    if len(set(v)) <= 2 and len(v) >= 4:
+        return True
+    return bool(_PLACEHOLDER_HINT.search(v)) and len(set(v.lower())) < 10
+
+
+DOC_EXTENSIONS = {".md", ".txt", ".rst"}
+
+
 def redact_value(value, keep=4):
     """Never display a complete secret value."""
     if not value:
@@ -132,10 +160,22 @@ def scan_secrets(target):
         ".sh", ".html", ".vue", ".txt", ".md",
     }):
         rel = os.path.relpath(path, target)
+        is_doc = os.path.splitext(path)[1].lower() in DOC_EXTENSIONS
         for lineno, line in enumerate(text.splitlines(), 1):
             for name, pattern, confidence in SECRET_PATTERNS:
-                if pattern.search(line):
-                    findings.append((name, confidence, rel, lineno, line.strip()[:200]))
+                match = pattern.search(line)
+                if not match:
+                    continue
+                # Assignment-style patterns are heuristics: ignore documentation
+                # placeholders and, in prose files, all heuristic-only matches.
+                if name in ("generic-assignment", "env-assignment"):
+                    if is_doc:
+                        continue
+                    if is_placeholder(match.group(match.lastindex)):
+                        continue
+                elif is_placeholder(match.group(0)):
+                    continue
+                findings.append((name, confidence, rel, lineno, line.strip()[:200]))
     results = []
     for name, confidence, rel, lineno, snippet in findings:
         results.append(_result(
@@ -375,6 +415,108 @@ def scan_dependency_audit(target):
     return results
 
 
+def scan_supabase_rls(target):
+    """Static review of SQL migrations for Supabase RLS (DB-006).
+
+    Static analysis cannot prove policies are correct, so this never returns
+    PASS: it returns FAIL for concrete problems and NOT_VERIFIED otherwise
+    (live anon/two-user tests are still required).
+    """
+    sql_files = []
+    for path in _iter_files(target):
+        if path.lower().endswith(".sql"):
+            sql_files.append(path)
+    results = []
+    # client-side service_role usage (independent of SQL files)
+    svc = re.compile(r"service[_-]?role", re.I)
+    for path, text in _source_lines(target, {".js", ".jsx", ".ts", ".tsx", ".mjs", ".vue", ".html"}):
+        rel = os.path.relpath(path, target)
+        norm = rel.replace(os.sep, "/")
+        server_side = ("/api/" in "/" + norm or "/server" in norm or norm.startswith("supabase/functions")
+                       or "route." in os.path.basename(norm) or "actions" in norm)
+        is_client = text.lstrip().startswith(("'use client'", '"use client"')) or norm.endswith((".html", ".jsx", ".vue"))
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if svc.search(line) and "NEXT_PUBLIC" in line:
+                results.append(_result(
+                    "DB-006", "FAIL", "HIGH",
+                    "service_role key exposed through a NEXT_PUBLIC_ variable at %s:%d" % (rel, lineno),
+                    file=rel, line=lineno))
+            elif svc.search(line) and is_client and not server_side:
+                results.append(_result(
+                    "DB-006", "FAIL", "MEDIUM",
+                    "service_role referenced in client-side code at %s:%d" % (rel, lineno),
+                    file=rel, line=lineno))
+    if not sql_files:
+        results.append(_result(
+            "DB-006", "NOT_VERIFIED", "LOW",
+            "no .sql migration files found; RLS state must be checked in the Supabase dashboard "
+            "or with a live anon/two-user test"))
+        return results
+
+    tables = {}   # name -> (file, line)
+    rls_on = set()
+    for path in sql_files:
+        rel = os.path.relpath(path, target)
+        raw = _read_text(path) or ""
+        text = re.sub(r"--[^\n]*", "", raw)
+        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        ident = r'(?:"?[A-Za-z0-9_]+"?\.)?"?([A-Za-z0-9_]+)"?'
+        for m in re.finditer(r"(?is)create\s+table\s+(?:if\s+not\s+exists\s+)?(?:\"?(\w+)\"?\.)?\"?(\w+)\"?", text):
+            schema_name = (m.group(1) or "public").lower()
+            if schema_name == "public":
+                tables.setdefault(m.group(2).lower(), (rel, text[:m.start()].count("\n") + 1))
+        for m in re.finditer(r"(?is)alter\s+table\s+(?:only\s+)?(?:if\s+exists\s+)?" + ident +
+                             r"\s+enable\s+row\s+level\s+security", text):
+            rls_on.add(m.group(1).lower())
+        for m in re.finditer(r"(?is)alter\s+table\s+(?:only\s+)?(?:if\s+exists\s+)?" + ident +
+                             r"\s+disable\s+row\s+level\s+security", text):
+            rls_on.discard(m.group(1).lower())
+            results.append(_result(
+                "DB-006", "FAIL", "HIGH",
+                "RLS explicitly disabled on %s in %s" % (m.group(1), rel),
+                file=rel, line=text[:m.start()].count("\n") + 1))
+        for m in re.finditer(r"(?is)create\s+policy\s+(.+?);", text):
+            stmt = m.group(1)
+            line = text[:m.start()].count("\n") + 1
+            head = " ".join(stmt.split())[:140]
+            cmd = re.search(r"(?i)\bfor\s+(all|select|insert|update|delete)\b", stmt)
+            cmd = cmd.group(1).lower() if cmd else "all"
+            using_true = re.search(r"(?is)\busing\s*\(\s*(true|1\s*=\s*1)\s*\)", stmt)
+            check_true = re.search(r"(?is)with\s+check\s*\(\s*(true|1\s*=\s*1)\s*\)", stmt)
+            roles = re.search(r"(?is)\bto\s+([a-z_,\s\"]+?)(?:\busing\b|\bwith\b|$)", stmt)
+            role_txt = roles.group(1).lower() if roles else "public"
+            open_role = bool(re.search(r"\b(anon|public|authenticated)\b", role_txt))
+            if (using_true or check_true) and cmd != "select":
+                results.append(_result(
+                    "DB-006", "FAIL", "HIGH",
+                    "policy allows %s with an always-true condition for role(s) %s in %s: %s"
+                    % (cmd.upper(), role_txt.strip(), rel, head), file=rel, line=line))
+            elif using_true and open_role and re.search(r"\banon\b|\bpublic\b", role_txt):
+                results.append(_result(
+                    "DB-006", "FAIL", "MEDIUM",
+                    "policy exposes ALL rows to anon/public with USING (true) in %s: %s "
+                    "(fine only for intentionally public data)" % (rel, head), file=rel, line=line))
+            elif using_true and "to" not in stmt.lower().split("using")[0]:
+                results.append(_result(
+                    "DB-006", "FAIL", "MEDIUM",
+                    "policy with USING (true) and no role restriction in %s: %s" % (rel, head),
+                    file=rel, line=line))
+    missing = sorted(t for t in tables if t not in rls_on)
+    for t in missing:
+        f, ln = tables[t]
+        results.append(_result(
+            "DB-006", "FAIL", "HIGH",
+            "table public.%s is created without ALTER TABLE ... ENABLE ROW LEVEL SECURITY in any migration (%s:%d)"
+            % (t, f, ln), file=f, line=ln))
+    if not any(r["status"] == "FAIL" for r in results):
+        results.append(_result(
+            "DB-006", "NOT_VERIFIED", "MEDIUM",
+            "static review of %d migration file(s): %d public table(s), RLS enabled on all, no always-true "
+            "write policies found. Policy logic (ownership, cross-user access) is NOT proven; test as anon and "
+            "as two users against the live project" % (len(sql_files), len(tables))))
+    return results
+
+
 # Maps check_id -> runner. Runners may emit results for several check IDs.
 STATIC_RUNNERS = [
     scan_secrets,
@@ -385,6 +527,7 @@ STATIC_RUNNERS = [
     scan_dangerous_calls,
     scan_next_public_secrets,
     scan_workflow_pinning,
+    scan_supabase_rls,
     scan_dependency_audit,
 ]
 
