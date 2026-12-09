@@ -1,0 +1,511 @@
+{
+  "domain": "H. Python and Flask security",
+  "notes": [],
+  "checks": [
+    {
+      "id": "PY-001",
+      "category": "python-flask",
+      "title": "Flask debug mode off in production",
+      "description": "Debug mode exposes the Werkzeug debugger (RCE with PIN bypass) and detailed errors.",
+      "technologies": [
+        "flask"
+      ],
+      "severity": "CRITICAL",
+      "automation": "automated",
+      "verification": {
+        "method": "Search for app.run(debug=True) and FLASK_DEBUG=1; check production config.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Debug mode is off in every deployed environment.",
+        "fail_conditions": [
+          "debug=True or FLASK_DEBUG=1 is present in deployed config."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove debug=True; gate any debug behind environment checks that fail in prod.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "ARCH-007"
+      ]
+    },
+    {
+      "id": "PY-002",
+      "category": "python-flask",
+      "title": "Strong Flask secret key",
+      "description": "The session-signing secret must be random (32+ bytes), per-environment, and never committed.",
+      "technologies": [
+        "flask"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for SECRET_KEY literals; estimate entropy; check whether it is committed or defaulted.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Secret key is high-entropy, injected from secrets management, unique per env.",
+        "fail_conditions": [
+          "Weak, default, committed, or reused secret key."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Generate a CSPRNG key per environment; inject via secrets manager; rotate if ever committed.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.01"
+      ]
+    },
+    {
+      "id": "PY-003",
+      "category": "python-flask",
+      "title": "Session cookie flags set",
+      "description": "SESSION_COOKIE_SECURE, HTTPONLY, and SAMESITE must be set correctly.",
+      "technologies": [
+        "flask"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Inspect Set-Cookie on login and the app config for SESSION_COOKIE_* settings.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Secure, HttpOnly, and SameSite=Lax/Strict are set.",
+        "fail_conditions": [
+          "Any flag missing or disabled."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Set SESSION_COOKIE_SECURE/HTTPONLY/SAMESITE in config.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "02.03"
+      ]
+    },
+    {
+      "id": "PY-004",
+      "category": "python-flask",
+      "title": "CSRF protection on state-changing forms",
+      "description": "Flask has no built-in CSRF for plain views; Flask-WTF or equivalent must cover every POST form and fetch.",
+      "technologies": [
+        "flask"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Submit state-changing requests without CSRF tokens from a cross-origin page in a test env; review WTF config and AJAX headers.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Requests without valid tokens are rejected.",
+        "fail_conditions": [
+          "Any state-changing request succeeds without a token."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enable Flask-WTF CSRFProtect globally; include tokens in AJAX; use SameSite cookies as defense in depth.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "02.05"
+      ]
+    },
+    {
+      "id": "PY-005",
+      "category": "python-flask",
+      "title": "Uploads handled safely (Werkzeug)",
+      "description": "secure_filename, size caps (MAX_CONTENT_LENGTH), and storage outside webroot.",
+      "technologies": [
+        "flask"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Review upload handlers for secure_filename and MAX_CONTENT_LENGTH; upload hostile names and oversized files.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Names sanitized, sizes capped, storage confined.",
+        "fail_conditions": [
+          "Raw filenames used, no size cap, or storage inside webroot."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use secure_filename, set MAX_CONTENT_LENGTH, store outside webroot with generated names.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "FILE-001",
+        "FILE-008"
+      ]
+    },
+    {
+      "id": "PY-006",
+      "category": "python-flask",
+      "title": "Python dependencies vulnerability-free",
+      "description": "Known-vulnerable packages must be found and fixed via pip-audit or OSV.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "Run pip-audit (or osv-scanner) against requirements/pyproject in CI and locally.",
+        "tools": [
+          "pip-audit",
+          "osv-scanner"
+        ],
+        "preconditions": [],
+        "expected_secure_behavior": "No unaccepted known vulnerabilities.",
+        "fail_conditions": [
+          "Any critical/high known vulnerability unaddressed."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Upgrade or replace affected packages; pin and re-scan in CI.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "10.02"
+      ]
+    },
+    {
+      "id": "PY-007",
+      "category": "python-flask",
+      "title": "No unsafe deserialization",
+      "description": "pickle, yaml.load (unsafe), and marshal on untrusted data are RCE primitives.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "CRITICAL",
+      "automation": "automated",
+      "verification": {
+        "method": "Search for pickle.loads/load, yaml.load without SafeLoader, and marshal on request/user data.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No unsafe deserializer touches untrusted data.",
+        "fail_conditions": [
+          "Any unsafe deserializer is reachable from user input."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use JSON or yaml.safe_load; if pickle is unavoidable, never on untrusted bytes; sign and verify payloads.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PY-008",
+      "category": "python-flask",
+      "title": "Pickle usage eliminated or contained",
+      "description": "Pickle of untrusted or transportable data (caches, queues, sessions) is dangerous even without direct request input.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "HIGH",
+      "automation": "automated",
+      "verification": {
+        "method": "Search for pickle usage across the codebase; assess trust of each data source (cache, queue, cookies).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Pickle is absent, or only used on fully trusted local data.",
+        "fail_conditions": [
+          "Pickle processes data an attacker can influence (shared cache, queue, cookie)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Replace with JSON/MessagePack; if pickle stays, sign payloads and isolate the data source.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PY-009",
+      "category": "python-flask",
+      "title": "No subprocess/shell injection",
+      "description": "subprocess with shell=True, os.system, and string-built commands with user input are injectable.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "CRITICAL",
+      "automation": "automated",
+      "verification": {
+        "method": "Search for shell=True, os.system, os.popen; trace whether arguments include user input.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Commands use argument lists with shell=False and validated inputs.",
+        "fail_conditions": [
+          "Any user input reaches a shell command."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use argv lists with shell=False; allow-list inputs; avoid shells entirely.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "03.04"
+      ]
+    },
+    {
+      "id": "PY-010",
+      "category": "python-flask",
+      "title": "Command injection via other sinks",
+      "description": "Commands via shlex-split strings, paramiko, fabric, or templated shell scripts need the same scrutiny.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review every code path that ultimately executes OS commands for input handling.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All execution paths use safe argument handling.",
+        "fail_conditions": [
+          "Any path concatenates user input into commands."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Centralize command execution behind a safe wrapper with allow-lists.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PY-011",
+      "category": "python-flask",
+      "title": "No eval/exec on untrusted input",
+      "description": "eval/exec of user input is direct code execution.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "CRITICAL",
+      "automation": "automated",
+      "verification": {
+        "method": "Search for eval(/exec( and trace input sources.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "eval/exec are absent or provably unreachable from untrusted input.",
+        "fail_conditions": [
+          "Any eval/exec processes user-influenced data."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove eval/exec; use literal_eval for data, dispatch tables for logic.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "03.04"
+      ]
+    },
+    {
+      "id": "PY-012",
+      "category": "python-flask",
+      "title": "Template injection (SSTI) prevented",
+      "description": "Rendering user input as a Jinja template (render_template_string with concatenation) is server-side template injection.",
+      "technologies": [
+        "flask",
+        "python"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for render_template_string/Template() with concatenated or formatted user input; probe with {{7*7}} in an authorized test env.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "User input is only ever template data, never template source.",
+        "fail_conditions": [
+          "User input is compiled into a template."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Pass user values as context variables to pre-defined templates only.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "03.05"
+      ]
+    },
+    {
+      "id": "PY-013",
+      "category": "python-flask",
+      "title": "SQLAlchemy used safely",
+      "description": "text() SQL, f-strings in queries, and order_by/raw column inputs can inject via ORM escape hatches.",
+      "technologies": [
+        "python",
+        "flask"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for .text(, execute(, order_by(request args), and f-string SQL; probe sort/filter params.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All dynamic SQL is parameterized; sort/filter inputs are allow-listed.",
+        "fail_conditions": [
+          "Any user input is interpolated into SQL text."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use bound parameters with text(); allow-list column names for sorting.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "DB-001"
+      ]
+    },
+    {
+      "id": "PY-014",
+      "category": "python-flask",
+      "title": "Exception handling does not leak",
+      "description": "Broad excepts that echo tracebacks to users, and Flask's default error pages with debug data, leak internals.",
+      "technologies": [
+        "flask",
+        "python"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Trigger errors in each handler type; inspect responses for tracebacks and internals.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Generic error responses; details only in server logs.",
+        "fail_conditions": [
+          "Tracebacks or internals reach clients."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add app-level error handlers returning generic messages; log details server-side.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "API-013"
+      ]
+    },
+    {
+      "id": "PY-015",
+      "category": "python-flask",
+      "title": "Password hashing is modern",
+      "description": "Use werkzeug.security (pbkdf2/scrypt), bcrypt, or argon2; never md5/sha1/sha256 alone.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Inspect stored hash prefixes in a test database; review hashing code.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Hashes use bcrypt/scrypt/argon2/pbkdf2 with salt and work factor.",
+        "fail_conditions": [
+          "Fast unsalted hashes or custom schemes."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Migrate to a modern hasher with transparent rehash-on-login.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.10",
+        "08.02"
+      ]
+    },
+    {
+      "id": "PY-016",
+      "category": "python-flask",
+      "title": "Debuggers and profilers not exposed",
+      "description": "Werkzeug debugger, flask-debugtoolbar, and remote debuggers (debugpy) must not run in production.",
+      "technologies": [
+        "flask",
+        "python"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Probe /console; review installed packages and config for debugtoolbar/debugpy in production.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No debugger surface exists in production.",
+        "fail_conditions": [
+          "Any debugger endpoint or port is reachable."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Disable debugger extensions in production config; block debug ports.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "ARCH-007"
+      ]
+    },
+    {
+      "id": "PY-017",
+      "category": "python-flask",
+      "title": "Background tasks are authorized and isolated",
+      "description": "Celery/RQ tasks triggered by users must validate permissions and sanitize payloads like HTTP handlers.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review task enqueue paths: can a user enqueue privileged tasks or inject payloads (pickle serializer)?",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Tasks enforce the same authorization; payloads use safe serializers (JSON).",
+        "fail_conditions": [
+          "Any user can enqueue privileged tasks or control unsafe-serialized payloads."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Authorize at enqueue; use JSON serializer; scope worker permissions.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PY-018",
+      "category": "python-flask",
+      "title": "Package integrity against typosquatting/dependency confusion",
+      "description": "Requirements must be pinned with hashes, internal names must not exist on public PyPI.",
+      "technologies": [
+        "python"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Check for pinned versions and hashes (pip install --require-hashes); search public PyPI for internal package names.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All dependencies pinned with hashes; internal names reserved or namespaced.",
+        "fail_conditions": [
+          "Unpinned/hashless installs, or internal names claimable publicly."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Pin with hashes; reserve internal names or use an index proxy with priority rules.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "10.04"
+      ]
+    }
+  ]
+}

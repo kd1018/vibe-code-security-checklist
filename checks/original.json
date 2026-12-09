@@ -1,0 +1,4912 @@
+{
+  "domain": "original-18-parts",
+  "source": "Generated from checklists/*.md by tools/build-original-registry.py; the Markdown files remain the human-readable source of truth.",
+  "parts": {
+    "01": {
+      "file": "checklists/01-secrets-auth-authz.md",
+      "title": "Secrets, Authentication, and Authorization"
+    },
+    "02": {
+      "file": "checklists/02-sessions-cookies-csrf.md",
+      "title": "Sessions, Cookies, and Request Forgery"
+    },
+    "03": {
+      "file": "checklists/03-injection-xss.md",
+      "title": "Injection and Cross-Site Scripting"
+    },
+    "04": {
+      "file": "checklists/04-ssrf-uploads-files.md",
+      "title": "SSRF, Uploads, and File Access"
+    },
+    "05": {
+      "file": "checklists/05-business-logic-payments.md",
+      "title": "Business Logic, Race Conditions, and Payments"
+    },
+    "06": {
+      "file": "checklists/06-apis-cors.md",
+      "title": "APIs and CORS"
+    },
+    "07": {
+      "file": "checklists/07-oauth-identity-email.md",
+      "title": "OAuth, Identity, and Email Flows"
+    },
+    "08": {
+      "file": "checklists/08-cryptography-secrets.md",
+      "title": "Cryptography and Secrets Handling"
+    },
+    "09": {
+      "file": "checklists/09-headers-browser-third-party.md",
+      "title": "Headers, Browser Hardening, and Third-Party Code"
+    },
+    "10": {
+      "file": "checklists/10-dependencies-supply-chain.md",
+      "title": "Dependencies and Supply Chain"
+    },
+    "11": {
+      "file": "checklists/11-cicd-infrastructure.md",
+      "title": "CI/CD, Deployment, and Infrastructure"
+    },
+    "12": {
+      "file": "checklists/12-databases.md",
+      "title": "Databases"
+    },
+    "13": {
+      "file": "checklists/13-mobile-desktop.md",
+      "title": "Mobile and Desktop Clients"
+    },
+    "14": {
+      "file": "checklists/14-logging-monitoring.md",
+      "title": "Logging, Monitoring, and Error Handling"
+    },
+    "15": {
+      "file": "checklists/15-dos-resource-abuse.md",
+      "title": "Denial of Service and Resource Abuse"
+    },
+    "16": {
+      "file": "checklists/16-privacy-compliance.md",
+      "title": "Privacy, Compliance, and Data Handling"
+    },
+    "17": {
+      "file": "checklists/17-ai-llm.md",
+      "title": "AI and LLM Features"
+    },
+    "18": {
+      "file": "checklists/18-content-operations-process.md",
+      "title": "Content, Operations, and Process"
+    }
+  },
+  "checks": [
+    {
+      "id": "01.01",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "No secrets in source code",
+      "description": "Original checklist item 01.01: No secrets in source code.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "external-tool",
+      "verification": {
+        "method": "Run Gitleaks or TruffleHog on the working tree",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Zero verified findings",
+        "fail_conditions": [
+          "Pass condition not met: Zero verified findings"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Zero verified findings",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.02",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "No secrets in git history",
+      "description": "Original checklist item 01.02: No secrets in git history.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "external-tool",
+      "verification": {
+        "method": "gitleaks detect --log-opts=\"--all\"",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No live secrets; any found are rotated",
+        "fail_conditions": [
+          "Pass condition not met: No live secrets; any found are rotated"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No live secrets; any found are rotated",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.03",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "No secrets in client bundle",
+      "description": "Original checklist item 01.03: No secrets in client bundle.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search built JS for key names and secret-style prefixes",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "None present",
+        "fail_conditions": [
+          "Pass condition not met: None present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: None present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.04",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Env files ignored by git",
+      "description": "Original checklist item 01.04: Env files ignored by git.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "git check-ignore .env .env.local",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Files are ignored and never committed",
+        "fail_conditions": [
+          "Pass condition not met: Files are ignored and never committed"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Files are ignored and never committed",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.05",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "No default or shared credentials",
+      "description": "Original checklist item 01.05: No default or shared credentials.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Review database, admin, and tool logins",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Unique, strong credentials per service",
+        "fail_conditions": [
+          "Pass condition not met: Unique, strong credentials per service"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Unique, strong credentials per service",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.06",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Every endpoint enforces server-side auth",
+      "description": "Original checklist item 01.06: Every endpoint enforces server-side auth.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Call each route with no token",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Protected routes return 401 or 403",
+        "fail_conditions": [
+          "Pass condition not met: Protected routes return 401 or 403"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Protected routes return 401 or 403",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.07",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Object-level authorization (IDOR/BOLA)",
+      "description": "Original checklist item 01.07: Object-level authorization (IDOR/BOLA).",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Swap record IDs between two test accounts",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Other user's records return 403 or 404",
+        "fail_conditions": [
+          "Pass condition not met: Other user's records return 403 or 404"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Other user's records return 403 or 404",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.08",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Mass assignment blocked",
+      "description": "Original checklist item 01.08: Mass assignment blocked.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send role, isAdmin, or plan in request bodies",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Field ignored or request rejected",
+        "fail_conditions": [
+          "Pass condition not met: Field ignored or request rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Field ignored or request rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.09",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Admin routes require admin role",
+      "description": "Original checklist item 01.09: Admin routes require admin role.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Call admin routes as a regular user",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Returns 403",
+        "fail_conditions": [
+          "Pass condition not met: Returns 403"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Returns 403",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.10",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Passwords hashed with modern algorithm",
+      "description": "Original checklist item 01.10: Passwords hashed with modern algorithm.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect stored hash prefix",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Starts with argon2id, bcrypt, or scrypt",
+        "fail_conditions": [
+          "Pass condition not met: Starts with argon2id, bcrypt, or scrypt"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Starts with argon2id, bcrypt, or scrypt",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.11",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Login and reset rate limited",
+      "description": "Original checklist item 01.11: Login and reset rate limited.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send 50 failed logins for one account",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Requests are throttled with 429",
+        "fail_conditions": [
+          "Pass condition not met: Requests are throttled with 429"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Requests are throttled with 429",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.12",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Reset tokens single-use and expiring",
+      "description": "Original checklist item 01.12: Reset tokens single-use and expiring.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Reuse a token and wait past expiry",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Both attempts fail",
+        "fail_conditions": [
+          "Pass condition not met: Both attempts fail"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Both attempts fail",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "01.13",
+      "category": "part-01 Secrets, Authentication, and Authorization",
+      "title": "Auth checks fail closed",
+      "description": "Original checklist item 01.13: Auth checks fail closed.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Force an exception inside an auth check in staging",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Request is denied",
+        "fail_conditions": [
+          "Pass condition not met: Request is denied"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Request is denied",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.01",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "Session cookies have HttpOnly, Secure, SameSite",
+      "description": "Original checklist item 02.01: Session cookies have HttpOnly, Secure, SameSite.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect cookies in DevTools Application tab",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All three attributes present",
+        "fail_conditions": [
+          "Pass condition not met: All three attributes present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: All three attributes present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.02",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "Session ID rotated on login",
+      "description": "Original checklist item 02.02: Session ID rotated on login.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare cookie value before and after login",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Value changes",
+        "fail_conditions": [
+          "Pass condition not met: Value changes"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Value changes",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.03",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "Logout invalidates server session",
+      "description": "Original checklist item 02.03: Logout invalidates server session.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Replay old cookie after logout",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Returns 401",
+        "fail_conditions": [
+          "Pass condition not met: Returns 401"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Returns 401",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.04",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "Idle and absolute timeouts enforced",
+      "description": "Original checklist item 02.04: Idle and absolute timeouts enforced.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Leave a session idle, check config",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Session expires within policy",
+        "fail_conditions": [
+          "Pass condition not met: Session expires within policy"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Session expires within policy",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.05",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "JWT signatures verified with pinned algorithm",
+      "description": "Original checklist item 02.05: JWT signatures verified with pinned algorithm.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Modify payload, keep original signature",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Token rejected",
+        "fail_conditions": [
+          "Pass condition not met: Token rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Token rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.06",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "alg none rejected",
+      "description": "Original checklist item 02.06: alg none rejected.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Craft token with alg set to none",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Token rejected",
+        "fail_conditions": [
+          "Pass condition not met: Token rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Token rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.07",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "Token lifetimes are short",
+      "description": "Original checklist item 02.07: Token lifetimes are short.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Decode exp claim",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Access tokens expire in minutes to hours",
+        "fail_conditions": [
+          "Pass condition not met: Access tokens expire in minutes to hours"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Access tokens expire in minutes to hours",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.08",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "No session tokens in localStorage",
+      "description": "Original checklist item 02.08: No session tokens in localStorage.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Run localStorage keys in console on logged-in page",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No auth tokens listed",
+        "fail_conditions": [
+          "Pass condition not met: No auth tokens listed"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No auth tokens listed",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.09",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "State-changing requests reject foreign Origin",
+      "description": "Original checklist item 02.09: State-changing requests reject foreign Origin.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit POST from a page on another origin",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Request fails",
+        "fail_conditions": [
+          "Pass condition not met: Request fails"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Request fails",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.10",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "No state changes via GET",
+      "description": "Original checklist item 02.10: No state changes via GET.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review route definitions",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No GET route modifies data",
+        "fail_conditions": [
+          "Pass condition not met: No GET route modifies data"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No GET route modifies data",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.11",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "Sensitive pages cannot be framed",
+      "description": "Original checklist item 02.11: Sensitive pages cannot be framed.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Load page inside a test iframe",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Browser blocks rendering",
+        "fail_conditions": [
+          "Pass condition not met: Browser blocks rendering"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Browser blocks rendering",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "02.12",
+      "category": "part-02 Sessions, Cookies, and Request Forgery",
+      "title": "Password change revokes other sessions",
+      "description": "Original checklist item 02.12: Password change revokes other sessions.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Change password in browser A, check browser B",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Session B invalid",
+        "fail_conditions": [
+          "Pass condition not met: Session B invalid"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Session B invalid",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.01",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "Parameterized queries everywhere",
+      "description": "Original checklist item 03.01: Parameterized queries everywhere.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search code for SQL built from string concatenation",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No user input concatenated",
+        "fail_conditions": [
+          "Pass condition not met: No user input concatenated"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No user input concatenated",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.02",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "Dynamic identifiers allowlisted",
+      "description": "Original checklist item 03.02: Dynamic identifiers allowlisted.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review ORDER BY, table, and column inputs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only allowlisted values accepted",
+        "fail_conditions": [
+          "Pass condition not met: Only allowlisted values accepted"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only allowlisted values accepted",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.03",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "NoSQL object input rejected",
+      "description": "Original checklist item 03.03: NoSQL object input rejected.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send {\"$ne\": null} to login and lookup endpoints",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Returns 400",
+        "fail_conditions": [
+          "Pass condition not met: Returns 400"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Returns 400",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.04",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "No shell calls with user input",
+      "description": "Original checklist item 03.04: No shell calls with user input.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for exec, spawn, and system calls",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Arguments passed as arrays, validated",
+        "fail_conditions": [
+          "Pass condition not met: Arguments passed as arrays, validated"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Arguments passed as arrays, validated",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.05",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "User input never used as template",
+      "description": "Original checklist item 03.05: User input never used as template.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit {{7*7}} and ${7*7} in text fields",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Output is not 49",
+        "fail_conditions": [
+          "Pass condition not met: Output is not 49"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Output is not 49",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.06",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "Stored XSS sanitized",
+      "description": "Original checklist item 03.06: Stored XSS sanitized.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Insert a harmless script marker into every text field",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Marker does not execute",
+        "fail_conditions": [
+          "Pass condition not met: Marker does not execute"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Marker does not execute",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.07",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "Raw HTML rendering sanitized",
+      "description": "Original checklist item 03.07: Raw HTML rendering sanitized.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review dangerouslySetInnerHTML, v-html, innerHTML",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Input passes DOMPurify or equivalent",
+        "fail_conditions": [
+          "Pass condition not met: Input passes DOMPurify or equivalent"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Input passes DOMPurify or equivalent",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.08",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "javascript: URLs blocked",
+      "description": "Original checklist item 03.08: javascript: URLs blocked.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit javascript:alert(1) in link fields",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Link is neutralized",
+        "fail_conditions": [
+          "Pass condition not met: Link is neutralized"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Link is neutralized",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.09",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "postMessage handlers check origin",
+      "description": "Original checklist item 03.09: postMessage handlers check origin.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review message event listeners",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "event.origin checked against allowlist",
+        "fail_conditions": [
+          "Pass condition not met: event.origin checked against allowlist"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: event.origin checked against allowlist",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.10",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "CSP present without unsafe-inline or unsafe-eval",
+      "description": "Original checklist item 03.10: CSP present without unsafe-inline or unsafe-eval.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect response headers and console",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Policy enforced, no violations for injected script",
+        "fail_conditions": [
+          "Pass condition not met: Policy enforced, no violations for injected script"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Policy enforced, no violations for injected script",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "03.11",
+      "category": "part-03 Injection and Cross-Site Scripting",
+      "title": "Header and log injection prevented",
+      "description": "Original checklist item 03.11: Header and log injection prevented.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit CR and LF characters in inputs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No injected headers or log lines",
+        "fail_conditions": [
+          "Pass condition not met: No injected headers or log lines"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No injected headers or log lines",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.01",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "URL fetchers block private and metadata addresses",
+      "description": "Original checklist item 04.01: URL fetchers block private and metadata addresses.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit 127.0.0.1 and 169.254.169.254 to each fetch feature",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Request blocked with no response body",
+        "fail_conditions": [
+          "Pass condition not met: Request blocked with no response body"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Request blocked with no response body",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.02",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "Redirects re-validated or disabled",
+      "description": "Original checklist item 04.02: Redirects re-validated or disabled.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Use a public redirect to an internal address",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Redirect not followed",
+        "fail_conditions": [
+          "Pass condition not met: Redirect not followed"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Redirect not followed",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.03",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "Fetchers have timeouts and size limits",
+      "description": "Original checklist item 04.03: Fetchers have timeouts and size limits.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Point fetcher at a slow or large response",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Request aborted",
+        "fail_conditions": [
+          "Pass condition not met: Request aborted"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Request aborted",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.04",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "Uploads validated by content, not extension",
+      "description": "Original checklist item 04.04: Uploads validated by content, not extension.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Rename an executable or script to .png",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Rejected",
+        "fail_conditions": [
+          "Pass condition not met: Rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.05",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "Stored filenames are generated",
+      "description": "Original checklist item 04.05: Stored filenames are generated.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect storage paths after upload",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No user-supplied names on disk",
+        "fail_conditions": [
+          "Pass condition not met: No user-supplied names on disk"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No user-supplied names on disk",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.06",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "User content served from a separate origin",
+      "description": "Original checklist item 04.06: User content served from a separate origin.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Open an uploaded HTML file by its URL",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Runs on separate domain, not main app",
+        "fail_conditions": [
+          "Pass condition not met: Runs on separate domain, not main app"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Runs on separate domain, not main app",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.07",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "SVG and HTML uploads cannot run script on main domain",
+      "description": "Original checklist item 04.07: SVG and HTML uploads cannot run script on main domain.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Upload SVG with onload handler",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No script execution on main domain",
+        "fail_conditions": [
+          "Pass condition not met: No script execution on main domain"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No script execution on main domain",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.08",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "Path traversal blocked",
+      "description": "Original checklist item 04.08: Path traversal blocked.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Request files with ../ and encoded variants",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "400 or 404",
+        "fail_conditions": [
+          "Pass condition not met: 400 or 404"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: 400 or 404",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.09",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "Archive extraction limits and zip-slip check",
+      "description": "Original checklist item 04.09: Archive extraction limits and zip-slip check.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Upload zip with ../ entries and a zip bomb",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Extraction refused or contained",
+        "fail_conditions": [
+          "Pass condition not met: Extraction refused or contained"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Extraction refused or contained",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.10",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "Buckets private; signed URLs short-lived",
+      "description": "Original checklist item 04.10: Buckets private; signed URLs short-lived.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Request stored objects without authorization",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Access denied",
+        "fail_conditions": [
+          "Pass condition not met: Access denied"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Access denied",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "04.11",
+      "category": "part-04 SSRF, Uploads, and File Access",
+      "title": "Sensitive and VCS files not served",
+      "description": "Original checklist item 04.11: Sensitive and VCS files not served.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Request /.git/HEAD, /.env, /backup.zip",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "404 or 403",
+        "fail_conditions": [
+          "Pass condition not met: 404 or 403"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: 404 or 403",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.01",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Prices and totals computed server-side",
+      "description": "Original checklist item 05.01: Prices and totals computed server-side.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Change price in a checkout request",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Server uses database price",
+        "fail_conditions": [
+          "Pass condition not met: Server uses database price"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Server uses database price",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.02",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Quantities validated as positive integers",
+      "description": "Original checklist item 05.02: Quantities validated as positive integers.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send -5, 0, and 0.5 as quantity",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Rejected",
+        "fail_conditions": [
+          "Pass condition not met: Rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.03",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Multi-step flows check server-side state",
+      "description": "Original checklist item 05.03: Multi-step flows check server-side state.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Call a later step directly with an unpaid record",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Request denied",
+        "fail_conditions": [
+          "Pass condition not met: Request denied"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Request denied",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.04",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Entitlements enforced on premium APIs",
+      "description": "Original checklist item 05.04: Entitlements enforced on premium APIs.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Call premium endpoints as a free user",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "403 or 402",
+        "fail_conditions": [
+          "Pass condition not met: 403 or 402"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: 403 or 402",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.05",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Coupons and trials enforced by database constraints",
+      "description": "Original checklist item 05.05: Coupons and trials enforced by database constraints.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Redeem each coupon twice and from two accounts",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Second redemption fails",
+        "fail_conditions": [
+          "Pass condition not met: Second redemption fails"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Second redemption fails",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.06",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Balance and inventory changes are atomic",
+      "description": "Original checklist item 05.06: Balance and inventory changes are atomic.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send 20 parallel requests for a single-use action",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Exactly one succeeds",
+        "fail_conditions": [
+          "Pass condition not met: Exactly one succeeds"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Exactly one succeeds",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.07",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Webhook signatures verified on raw body",
+      "description": "Original checklist item 05.07: Webhook signatures verified on raw body.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send webhook with missing or bad signature",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Rejected",
+        "fail_conditions": [
+          "Pass condition not met: Rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.08",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Webhook handlers are idempotent",
+      "description": "Original checklist item 05.08: Webhook handlers are idempotent.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Replay a valid event",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No duplicate effect",
+        "fail_conditions": [
+          "Pass condition not met: No duplicate effect"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No duplicate effect",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.09",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Access granted from verified payment state",
+      "description": "Original checklist item 05.09: Access granted from verified payment state.",
+      "technologies": [
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Open success URL without paying",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Access denied",
+        "fail_conditions": [
+          "Pass condition not met: Access denied"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Access denied",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "05.10",
+      "category": "part-05 Business Logic, Race Conditions, and Payments",
+      "title": "Only live keys and endpoints in production",
+      "description": "Original checklist item 05.10: Only live keys and endpoints in production.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review production config for test keys",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No test credentials present",
+        "fail_conditions": [
+          "Pass condition not met: No test credentials present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No test credentials present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.01",
+      "category": "part-06 APIs and CORS",
+      "title": "Deny-by-default auth on all API routes",
+      "description": "Original checklist item 06.01: Deny-by-default auth on all API routes.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare route inventory with unauthenticated requests",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only listed routes are public",
+        "fail_conditions": [
+          "Pass condition not met: Only listed routes are public"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only listed routes are public",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.02",
+      "category": "part-06 APIs and CORS",
+      "title": "Paid endpoints authenticated and rate limited",
+      "description": "Original checklist item 06.02: Paid endpoints authenticated and rate limited.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Call paid endpoints repeatedly without session",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Blocked with 429 or 401",
+        "fail_conditions": [
+          "Pass condition not met: Blocked with 429 or 401"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Blocked with 429 or 401",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.03",
+      "category": "part-06 APIs and CORS",
+      "title": "Responses use explicit field lists",
+      "description": "Original checklist item 06.03: Responses use explicit field lists.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare JSON responses with what the UI shows",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No extra sensitive fields",
+        "fail_conditions": [
+          "Pass condition not met: No extra sensitive fields"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No extra sensitive fields",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.04",
+      "category": "part-06 APIs and CORS",
+      "title": "Input schemas strict and reject unknown fields",
+      "description": "Original checklist item 06.04: Input schemas strict and reject unknown fields.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send extra fields such as role or ownerId",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Rejected or ignored",
+        "fail_conditions": [
+          "Pass condition not met: Rejected or ignored"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Rejected or ignored",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.05",
+      "category": "part-06 APIs and CORS",
+      "title": "Body, page, and array sizes capped",
+      "description": "Original checklist item 06.05: Body, page, and array sizes capped.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send 50 MB body and limit=1000000",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Rejected or capped",
+        "fail_conditions": [
+          "Pass condition not met: Rejected or capped"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Rejected or capped",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.06",
+      "category": "part-06 APIs and CORS",
+      "title": "Errors are generic",
+      "description": "Original checklist item 06.06: Errors are generic.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send malformed JSON and unknown IDs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No stack traces or SQL in response",
+        "fail_conditions": [
+          "Pass condition not met: No stack traces or SQL in response"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No stack traces or SQL in response",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.07",
+      "category": "part-06 APIs and CORS",
+      "title": "Old, debug, and internal routes removed or protected",
+      "description": "Original checklist item 06.07: Old, debug, and internal routes removed or protected.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Probe /api/v1, /debug, /internal, /admin",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Not reachable or protected",
+        "fail_conditions": [
+          "Pass condition not met: Not reachable or protected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Not reachable or protected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.08",
+      "category": "part-06 APIs and CORS",
+      "title": "Auth endpoints throttle failed attempts",
+      "description": "Original checklist item 06.08: Auth endpoints throttle failed attempts.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send 50 failed logins to one account",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Throttled or locked",
+        "fail_conditions": [
+          "Pass condition not met: Throttled or locked"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Throttled or locked",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.09",
+      "category": "part-06 APIs and CORS",
+      "title": "GraphQL introspection off and limits set",
+      "description": "Original checklist item 06.09: GraphQL introspection off and limits set.",
+      "technologies": [
+        "graphql"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send introspection and deeply nested queries",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Blocked in production",
+        "fail_conditions": [
+          "Pass condition not met: Blocked in production"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Blocked in production",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "06.10",
+      "category": "part-06 APIs and CORS",
+      "title": "CORS uses explicit allowlist",
+      "description": "Original checklist item 06.10: CORS uses explicit allowlist.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send Origin: https://evil.example with credentials",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Origin not reflected",
+        "fail_conditions": [
+          "Pass condition not met: Origin not reflected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Origin not reflected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.01",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "OAuth uses authorization code flow with PKCE",
+      "description": "Original checklist item 07.01: OAuth uses authorization code flow with PKCE.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review login implementation",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No implicit flow",
+        "fail_conditions": [
+          "Pass condition not met: No implicit flow"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No implicit flow",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.02",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "OAuth state validated",
+      "description": "Original checklist item 07.02: OAuth state validated.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Remove or alter state on callback",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Callback fails",
+        "fail_conditions": [
+          "Pass condition not met: Callback fails"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Callback fails",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.03",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "Redirect URIs registered exactly",
+      "description": "Original checklist item 07.03: Redirect URIs registered exactly.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Change redirect_uri in authorization request",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Provider rejects it",
+        "fail_conditions": [
+          "Pass condition not met: Provider rejects it"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Provider rejects it",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.04",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "Account linking requires verified email",
+      "description": "Original checklist item 07.04: Account linking requires verified email.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Register provider with unverified matching email",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Accounts do not merge silently",
+        "fail_conditions": [
+          "Pass condition not met: Accounts do not merge silently"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Accounts do not merge silently",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.05",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "Redirect parameters accept relative paths only",
+      "description": "Original checklist item 07.05: Redirect parameters accept relative paths only.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Try ?next=//evil.example and encoded variants",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Lands on default page",
+        "fail_conditions": [
+          "Pass condition not met: Lands on default page"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Lands on default page",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.06",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "Reset tokens random, hashed, single-use, expiring",
+      "description": "Original checklist item 07.06: Reset tokens random, hashed, single-use, expiring.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Request two tokens, use one twice, wait past expiry",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only latest, single-use, unexpired works",
+        "fail_conditions": [
+          "Pass condition not met: Only latest, single-use, unexpired works"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only latest, single-use, unexpired works",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.07",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "Responses do not reveal account existence",
+      "description": "Original checklist item 07.07: Responses do not reveal account existence.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare known and unknown email responses and timing",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Indistinguishable",
+        "fail_conditions": [
+          "Pass condition not met: Indistinguishable"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Indistinguishable",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.08",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "Email and phone change requires re-authentication",
+      "description": "Original checklist item 07.08: Email and phone change requires re-authentication.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Change email with session but no password",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Request denied; both addresses notified",
+        "fail_conditions": [
+          "Pass condition not met: Request denied; both addresses notified"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Request denied; both addresses notified",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.09",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "One-time codes attempt-limited",
+      "description": "Original checklist item 07.09: One-time codes attempt-limited.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Try 1,000 codes against one challenge",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Challenge locks",
+        "fail_conditions": [
+          "Pass condition not met: Challenge locks"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Challenge locks",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.10",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "Mail features cannot act as spam relay",
+      "description": "Original checklist item 07.10: Mail features cannot act as spam relay.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Inject Bcc in contact form; send 50 invites",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Ignored or rate limited",
+        "fail_conditions": [
+          "Pass condition not met: Ignored or rate limited"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Ignored or rate limited",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "07.11",
+      "category": "part-07 OAuth, Identity, and Email Flows",
+      "title": "SPF, DKIM, and DMARC configured",
+      "description": "Original checklist item 07.11: SPF, DKIM, and DMARC configured.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Check domain with MXToolbox",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All three records valid",
+        "fail_conditions": [
+          "Pass condition not met: All three records valid"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: All three records valid",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.01",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "No custom cryptography",
+      "description": "Original checklist item 08.01: No custom cryptography.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Code review for homemade ciphers or token formats",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only standard libraries used",
+        "fail_conditions": [
+          "Pass condition not met: Only standard libraries used"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only standard libraries used",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.02",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "Passwords hashed with Argon2id, scrypt, or bcrypt",
+      "description": "Original checklist item 08.02: Passwords hashed with Argon2id, scrypt, or bcrypt.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect stored hash format",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Matches algorithm prefix",
+        "fail_conditions": [
+          "Pass condition not met: Matches algorithm prefix"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Matches algorithm prefix",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.03",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "Breached-password check at signup and change",
+      "description": "Original checklist item 08.03: Breached-password check at signup and change.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Try a known breached password",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Rejected",
+        "fail_conditions": [
+          "Pass condition not met: Rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.04",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "TLS 1.2+ only; HTTP redirects to HTTPS; HSTS set",
+      "description": "Original checklist item 08.04: TLS 1.2+ only; HTTP redirects to HTTPS; HSTS set.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "curl -I http://site; SSL Labs test",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Redirect, A rating",
+        "fail_conditions": [
+          "Pass condition not met: Redirect, A rating"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Redirect, A rating",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.05",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "No certificate validation bypass",
+      "description": "Original checklist item 08.05: No certificate validation bypass.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for rejectUnauthorized false, verify=False, InsecureSkipVerify",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "None in production code",
+        "fail_conditions": [
+          "Pass condition not met: None in production code"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: None in production code",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.06",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "No hardcoded keys, IVs, or salts",
+      "description": "Original checklist item 08.06: No hardcoded keys, IVs, or salts.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for literal keys and fixed IVs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "None present",
+        "fail_conditions": [
+          "Pass condition not met: None present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: None present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.07",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "No weak algorithms for security",
+      "description": "Original checklist item 08.07: No weak algorithms for security.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for md5, sha1, DES, RC4, ECB, createCipher",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "None used for security",
+        "fail_conditions": [
+          "Pass condition not met: None used for security"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: None used for security",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.08",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "Security values use CSPRNG",
+      "description": "Original checklist item 08.08: Security values use CSPRNG.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for Math.random in token and ID code",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only crypto random sources",
+        "fail_conditions": [
+          "Pass condition not met: Only crypto random sources"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only crypto random sources",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.09",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "Sensitive fields encrypted or masked; API keys hashed",
+      "description": "Original checklist item 08.09: Sensitive fields encrypted or masked; API keys hashed.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Dump database as a non-admin tool would",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No plaintext secrets or sensitive fields",
+        "fail_conditions": [
+          "Pass condition not met: No plaintext secrets or sensitive fields"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No plaintext secrets or sensitive fields",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "08.10",
+      "category": "part-08 Cryptography and Secrets Handling",
+      "title": "Keys stored in secrets manager or KMS",
+      "description": "Original checklist item 08.10: Keys stored in secrets manager or KMS.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review how keys are loaded at runtime",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Not in repo or image",
+        "fail_conditions": [
+          "Pass condition not met: Not in repo or image"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Not in repo or image",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.01",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "Security headers present on all HTML responses",
+      "description": "Original checklist item 09.01: Security headers present on all HTML responses.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "curl -sI on several routes",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "HSTS, CSP, nosniff, Referrer-Policy, Permissions-Policy present",
+        "fail_conditions": [
+          "Pass condition not met: HSTS, CSP, nosniff, Referrer-Policy, Permissions-Policy present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: HSTS, CSP, nosniff, Referrer-Policy, Permissions-Policy present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.02",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "CSP enforced with nonces or hashes",
+      "description": "Original checklist item 09.02: CSP enforced with nonces or hashes.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Load pages and check console for violations",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No unsafe-inline or unsafe-eval for scripts",
+        "fail_conditions": [
+          "Pass condition not met: No unsafe-inline or unsafe-eval for scripts"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No unsafe-inline or unsafe-eval for scripts",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.03",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "HSTS max-age set after HTTPS verified",
+      "description": "Original checklist item 09.03: HSTS max-age set after HTTPS verified.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "curl -sI and review configuration",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "max-age of at least one year once stable",
+        "fail_conditions": [
+          "Pass condition not met: max-age of at least one year once stable"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: max-age of at least one year once stable",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.04",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "No mixed content",
+      "description": "Original checklist item 09.04: No mixed content.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Filter console for Mixed Content warnings",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "None on any page",
+        "fail_conditions": [
+          "Pass condition not met: None on any page"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: None on any page",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.05",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "Third-party domains inventoried",
+      "description": "Original checklist item 09.05: Third-party domains inventoried.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "List domains in Network tab",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every domain has an owner and purpose",
+        "fail_conditions": [
+          "Pass condition not met: Every domain has an owner and purpose"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Every domain has an owner and purpose",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.06",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "SRI on versioned static CDN scripts",
+      "description": "Original checklist item 09.06: SRI on versioned static CDN scripts.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect script tags in page source",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "integrity attribute present",
+        "fail_conditions": [
+          "Pass condition not met: integrity attribute present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: integrity attribute present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.07",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "Analytics and replay mask inputs",
+      "description": "Original checklist item 09.07: Analytics and replay mask inputs.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Type test password and card number into forms",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Values absent from vendor requests",
+        "fail_conditions": [
+          "Pass condition not met: Values absent from vendor requests"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Values absent from vendor requests",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.08",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "No source maps in production",
+      "description": "Original checklist item 09.08: No source maps in production.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Request the .map file for each bundle",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "404 or 403",
+        "fail_conditions": [
+          "Pass condition not met: 404 or 403"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: 404 or 403",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.09",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "No tokens in localStorage or sessionStorage",
+      "description": "Original checklist item 09.09: No tokens in localStorage or sessionStorage.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect storage after login and logout",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No auth data remains after logout",
+        "fail_conditions": [
+          "Pass condition not met: No auth data remains after logout"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No auth data remains after logout",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "09.10",
+      "category": "part-09 Headers, Browser Hardening, and Third-Party Code",
+      "title": "Server and framework versions hidden",
+      "description": "Original checklist item 09.10: Server and framework versions hidden.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "curl -sI and inspect HTML",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No version details exposed",
+        "fail_conditions": [
+          "Pass condition not met: No version details exposed"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No version details exposed",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.01",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "Dependency scanning runs in CI",
+      "description": "Original checklist item 10.01: Dependency scanning runs in CI.",
+      "technologies": [
+        "github-actions"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review workflow files",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Scan on every pull request and on schedule",
+        "fail_conditions": [
+          "Pass condition not met: Scan on every pull request and on schedule"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Scan on every pull request and on schedule",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.02",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "Critical and high vulnerabilities addressed",
+      "description": "Original checklist item 10.02: Critical and high vulnerabilities addressed.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "npm audit, pip-audit, or OSV-Scanner",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No unaccepted critical or high findings",
+        "fail_conditions": [
+          "Pass condition not met: No unaccepted critical or high findings"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No unaccepted critical or high findings",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.03",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "New dependencies verified on registry",
+      "description": "Original checklist item 10.03: New dependencies verified on registry.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "npm view package repository.url maintainers time.created",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Real project with source and known maintainer",
+        "fail_conditions": [
+          "Pass condition not met: Real project with source and known maintainer"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Real project with source and known maintainer",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.04",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "Private package names protected",
+      "description": "Original checklist item 10.04: Private package names protected.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review .npmrc and scope configuration",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Internal names scoped or reserved",
+        "fail_conditions": [
+          "Pass condition not met: Internal names scoped or reserved"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Internal names scoped or reserved",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.05",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "Lockfile committed and enforced",
+      "description": "Original checklist item 10.05: Lockfile committed and enforced.",
+      "technologies": [
+        "github-actions"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Check git and CI install command",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "npm ci or equivalent used",
+        "fail_conditions": [
+          "Pass condition not met: npm ci or equivalent used"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: npm ci or equivalent used",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.06",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "CI actions pinned to commit SHA",
+      "description": "Original checklist item 10.06: CI actions pinned to commit SHA.",
+      "technologies": [
+        "github-actions"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "grep for uses: lines",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every third-party action pinned",
+        "fail_conditions": [
+          "Pass condition not met: Every third-party action pinned"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Every third-party action pinned",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.07",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "Install scripts reviewed",
+      "description": "Original checklist item 10.07: Install scripts reviewed.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "npm ls and review packages with install scripts",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each one justified",
+        "fail_conditions": [
+          "Pass condition not met: Each one justified"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Each one justified",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.08",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "Maintainer accounts use 2FA; tokens scoped",
+      "description": "Original checklist item 10.08: Maintainer accounts use 2FA; tokens scoped.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review account and token settings",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "2FA on, least-privilege tokens",
+        "fail_conditions": [
+          "Pass condition not met: 2FA on, least-privilege tokens"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: 2FA on, least-privilege tokens",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.09",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "Unused and unmaintained dependencies removed",
+      "description": "Original checklist item 10.09: Unused and unmaintained dependencies removed.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "Run depcheck and review last release dates",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No unused or abandoned critical packages",
+        "fail_conditions": [
+          "Pass condition not met: No unused or abandoned critical packages"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No unused or abandoned critical packages",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.10",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "Container images scanned",
+      "description": "Original checklist item 10.10: Container images scanned.",
+      "technologies": [
+        "docker"
+      ],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "trivy image yourapp:tag",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No unaccepted critical findings",
+        "fail_conditions": [
+          "Pass condition not met: No unaccepted critical findings"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No unaccepted critical findings",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "10.11",
+      "category": "part-10 Dependencies and Supply Chain",
+      "title": "SBOM generated per release",
+      "description": "Original checklist item 10.11: SBOM generated per release.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "Generate with syft or CycloneDX tooling",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "SBOM stored with each release",
+        "fail_conditions": [
+          "Pass condition not met: SBOM stored with each release"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: SBOM stored with each release",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.01",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Secrets masked; fork pull requests cannot access secrets",
+      "description": "Original checklist item 11.01: Secrets masked; fork pull requests cannot access secrets.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Open test fork PR that prints a secret",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Value masked or unavailable",
+        "fail_conditions": [
+          "Pass condition not met: Value masked or unavailable"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Value masked or unavailable",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.02",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "No script injection from untrusted event fields",
+      "description": "Original checklist item 11.02: No script injection from untrusted event fields.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "grep for github.event in run steps",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Values passed through env variables",
+        "fail_conditions": [
+          "Pass condition not met: Values passed through env variables"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Values passed through env variables",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.03",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Default GITHUB_TOKEN read-only",
+      "description": "Original checklist item 11.03: Default GITHUB_TOKEN read-only.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Check repository and organization Actions settings",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Read-only default",
+        "fail_conditions": [
+          "Pass condition not met: Read-only default"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Read-only default",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.04",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "pull_request_target uses reviewed",
+      "description": "Original checklist item 11.04: pull_request_target uses reviewed.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "grep for pull_request_target",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each use justified",
+        "fail_conditions": [
+          "Pass condition not met: Each use justified"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Each use justified",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.05",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Production deploys require approval",
+      "description": "Original checklist item 11.05: Production deploys require approval.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review environment protection rules",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Required reviewers and branch restrictions",
+        "fail_conditions": [
+          "Pass condition not met: Required reviewers and branch restrictions"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Required reviewers and branch restrictions",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.06",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Preview deployments private and non-production",
+      "description": "Original checklist item 11.06: Preview deployments private and non-production.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Open preview URL in private window",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Login required or no real data",
+        "fail_conditions": [
+          "Pass condition not met: Login required or no real data"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Login required or no real data",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.07",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Cloud IAM least privilege, no wildcards",
+      "description": "Original checklist item 11.07: Cloud IAM least privilege, no wildcards.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Run IAM Access Analyzer or equivalent",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No wildcard actions or resources",
+        "fail_conditions": [
+          "Pass condition not met: No wildcard actions or resources"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No wildcard actions or resources",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.08",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Storage, databases, and admin tools not public",
+      "description": "Original checklist item 11.08: Storage, databases, and admin tools not public.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "nmap from outside network to known ports",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only intended ports respond",
+        "fail_conditions": [
+          "Pass condition not met: Only intended ports respond"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only intended ports respond",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.09",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Containers run non-root without secrets in layers",
+      "description": "Original checklist item 11.09: Containers run non-root without secrets in layers.",
+      "technologies": [
+        "docker"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "docker run whoami; docker history --no-trunc",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Not root; no secrets found",
+        "fail_conditions": [
+          "Pass condition not met: Not root; no secrets found"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Not root; no secrets found",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.10",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "IaC scanned with no hardcoded secrets",
+      "description": "Original checklist item 11.10: IaC scanned with no hardcoded secrets.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "checkov -d .",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "High findings triaged",
+        "fail_conditions": [
+          "Pass condition not met: High findings triaged"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: High findings triaged",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.11",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Backups encrypted, separated, restore-tested",
+      "description": "Original checklist item 11.11: Backups encrypted, separated, restore-tested.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Perform a restore drill",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Restore succeeds and time recorded",
+        "fail_conditions": [
+          "Pass condition not met: Restore succeeds and time recorded"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Restore succeeds and time recorded",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "11.12",
+      "category": "part-11 CI/CD, Deployment, and Infrastructure",
+      "title": "Cloud audit logging enabled and protected",
+      "description": "Original checklist item 11.12: Cloud audit logging enabled and protected.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Make a harmless test change and check logs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Event appears within minutes",
+        "fail_conditions": [
+          "Pass condition not met: Event appears within minutes"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Event appears within minutes",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.01",
+      "category": "part-12 Databases",
+      "title": "App uses least-privilege database role",
+      "description": "Original checklist item 12.01: App uses least-privilege database role.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Connect as app role and try DROP TABLE",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Fails",
+        "fail_conditions": [
+          "Pass condition not met: Fails"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Fails",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.02",
+      "category": "part-12 Databases",
+      "title": "RLS enabled on exposed tables (Supabase)",
+      "description": "Original checklist item 12.02: RLS enabled on exposed tables (Supabase).",
+      "technologies": [
+        "supabase"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "SELECT tablename, rowsecurity FROM pg_tables WHERE schemaname = 'public'",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "rowsecurity true for protected tables",
+        "fail_conditions": [
+          "Pass condition not met: rowsecurity true for protected tables"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: rowsecurity true for protected tables",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.03",
+      "category": "part-12 Databases",
+      "title": "Policies check ownership; no USING (true) on sensitive data",
+      "description": "Original checklist item 12.03: Policies check ownership; no USING (true) on sensitive data.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review policies and test as anonymous and second user",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only owner access",
+        "fail_conditions": [
+          "Pass condition not met: Only owner access"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only owner access",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.04",
+      "category": "part-12 Databases",
+      "title": "service_role key server-side only",
+      "description": "Original checklist item 12.04: service_role key server-side only.",
+      "technologies": [
+        "mobile"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search client bundle and mobile builds",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Not present",
+        "fail_conditions": [
+          "Pass condition not met: Not present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Not present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.05",
+      "category": "part-12 Databases",
+      "title": "Protected columns not writable by users",
+      "description": "Original checklist item 12.05: Protected columns not writable by users.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Attempt to set role or plan on own row",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Update rejected",
+        "fail_conditions": [
+          "Pass condition not met: Update rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Update rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.06",
+      "category": "part-12 Databases",
+      "title": "Firebase rules not in test mode and tested",
+      "description": "Original checklist item 12.06: Firebase rules not in test mode and tested.",
+      "technologies": [
+        "firebase"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Run Rules Playground or emulator tests",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Owner-scoped access only",
+        "fail_conditions": [
+          "Pass condition not met: Owner-scoped access only"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Owner-scoped access only",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.07",
+      "category": "part-12 Databases",
+      "title": "Queries parameterized across database types",
+      "description": "Original checklist item 12.07: Queries parameterized across database types.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit quote, $ne, and wildcard inputs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No errors or changed results",
+        "fail_conditions": [
+          "Pass condition not met: No errors or changed results"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No errors or changed results",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.08",
+      "category": "part-12 Databases",
+      "title": "TLS required; encryption at rest confirmed",
+      "description": "Original checklist item 12.08: TLS required; encryption at rest confirmed.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "SHOW ssl; check provider settings",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Enabled",
+        "fail_conditions": [
+          "Pass condition not met: Enabled"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Enabled",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.09",
+      "category": "part-12 Databases",
+      "title": "Database not reachable from internet",
+      "description": "Original checklist item 12.09: Database not reachable from internet.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Connect from outside app network",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Connection refused or times out",
+        "fail_conditions": [
+          "Pass condition not met: Connection refused or times out"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Connection refused or times out",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.10",
+      "category": "part-12 Databases",
+      "title": "Retention and deletion jobs run",
+      "description": "Original checklist item 12.10: Retention and deletion jobs run.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Delete a test account and trace its data",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Data removed or anonymized",
+        "fail_conditions": [
+          "Pass condition not met: Data removed or anonymized"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Data removed or anonymized",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.11",
+      "category": "part-12 Databases",
+      "title": "Backups restore-tested",
+      "description": "Original checklist item 12.11: Backups restore-tested.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Restore to separate environment",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "App runs against restored data",
+        "fail_conditions": [
+          "Pass condition not met: App runs against restored data"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: App runs against restored data",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "12.12",
+      "category": "part-12 Databases",
+      "title": "Migrations use separate role; no RLS disabling",
+      "description": "Original checklist item 12.12: Migrations use separate role; no RLS disabling.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "grep migrations for DISABLE ROW LEVEL SECURITY, GRANT ALL, PUBLIC",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "None without review",
+        "fail_conditions": [
+          "Pass condition not met: None without review"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: None without review",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.01",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "No secrets in app binary",
+      "description": "Original checklist item 13.01: No secrets in app binary.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Unpack APK or IPA and search strings",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No privileged keys",
+        "fail_conditions": [
+          "Pass condition not met: No privileged keys"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No privileged keys",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.02",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "Tokens in Keychain or Keystore",
+      "description": "Original checklist item 13.02: Tokens in Keychain or Keystore.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect app data on test device",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Not in plain files",
+        "fail_conditions": [
+          "Pass condition not met: Not in plain files"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Not in plain files",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.03",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "No cleartext traffic allowed",
+      "description": "Original checklist item 13.03: No cleartext traffic allowed.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review network security config and Info.plist",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Cleartext disabled",
+        "fail_conditions": [
+          "Pass condition not met: Cleartext disabled"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Cleartext disabled",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.04",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "Certificate validation not bypassed",
+      "description": "Original checklist item 13.04: Certificate validation not bypassed.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Route app through intercepting proxy with its CA",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Connection refused if pinning enabled",
+        "fail_conditions": [
+          "Pass condition not met: Connection refused if pinning enabled"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Connection refused if pinning enabled",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.05",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "Deep links verified and validated",
+      "description": "Original checklist item 13.05: Deep links verified and validated.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Trigger links with malicious parameters",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No unauthorized actions",
+        "fail_conditions": [
+          "Pass condition not met: No unauthorized actions"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No unauthorized actions",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.06",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "WebViews restricted to trusted origins",
+      "description": "Original checklist item 13.06: WebViews restricted to trusted origins.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Load test page that probes native bridge",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Bridge unreachable",
+        "fail_conditions": [
+          "Pass condition not met: Bridge unreachable"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Bridge unreachable",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.07",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "Local databases encrypted; sensitive screens protected",
+      "description": "Original checklist item 13.07: Local databases encrypted; sensitive screens protected.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Check app switcher snapshot and local files",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No sensitive content visible",
+        "fail_conditions": [
+          "Pass condition not met: No sensitive content visible"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No sensitive content visible",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.08",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "Release builds have debugging off and quiet logs",
+      "description": "Original checklist item 13.08: Release builds have debugging off and quiet logs.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Check manifest and logcat during login",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No tokens or PII in logs",
+        "fail_conditions": [
+          "Pass condition not met: No tokens or PII in logs"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No tokens or PII in logs",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.09",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "Login uses system browser with PKCE",
+      "description": "Original checklist item 13.09: Login uses system browser with PKCE.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review auth implementation",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No embedded login WebView",
+        "fail_conditions": [
+          "Pass condition not met: No embedded login WebView"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No embedded login WebView",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.10",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "Electron windows hardened",
+      "description": "Original checklist item 13.10: Electron windows hardened.",
+      "technologies": [
+        "desktop"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review BrowserWindow config; try require in renderer",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "contextIsolation true, nodeIntegration false, sandbox true",
+        "fail_conditions": [
+          "Pass condition not met: contextIsolation true, nodeIntegration false, sandbox true"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: contextIsolation true, nodeIntegration false, sandbox true",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "13.11",
+      "category": "part-13 Mobile and Desktop Clients",
+      "title": "Signing keys protected",
+      "description": "Original checklist item 13.11: Signing keys protected.",
+      "technologies": [
+        "github-actions",
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review CI secret access and key storage",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Restricted to release jobs",
+        "fail_conditions": [
+          "Pass condition not met: Restricted to release jobs"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Restricted to release jobs",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.01",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Security events logged with required fields",
+      "description": "Original checklist item 14.01: Security events logged with required fields.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review sample log lines for each event type",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Timestamp, actor, source, target, outcome present",
+        "fail_conditions": [
+          "Pass condition not met: Timestamp, actor, source, target, outcome present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Timestamp, actor, source, target, outcome present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.02",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Secrets and PII redacted from logs",
+      "description": "Original checklist item 14.02: Secrets and PII redacted from logs.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Log in with fake password and test email, then search logs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Values absent",
+        "fail_conditions": [
+          "Pass condition not met: Values absent"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Values absent",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.03",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Structured logs; no log injection",
+      "description": "Original checklist item 14.03: Structured logs; no log injection.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit newline characters in logged fields",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Entries not forged",
+        "fail_conditions": [
+          "Pass condition not met: Entries not forged"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Entries not forged",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.04",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Generic client errors with request IDs",
+      "description": "Original checklist item 14.04: Generic client errors with request IDs.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send malformed requests",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Client sees no internals; ID present",
+        "fail_conditions": [
+          "Pass condition not met: Client sees no internals; ID present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Client sees no internals; ID present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.05",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Authorization failures deny on error",
+      "description": "Original checklist item 14.05: Authorization failures deny on error.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Stop database in staging and call protected route",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Access denied",
+        "fail_conditions": [
+          "Pass condition not met: Access denied"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Access denied",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.06",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Debug and dev error pages off in production",
+      "description": "Original checklist item 14.06: Debug and dev error pages off in production.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Trigger an error on production",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No stack trace shown",
+        "fail_conditions": [
+          "Pass condition not met: No stack trace shown"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No stack trace shown",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.07",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Logs centralized and tamper-resistant",
+      "description": "Original checklist item 14.07: Logs centralized and tamper-resistant.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Try deleting logs with application credentials",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Attempt fails",
+        "fail_conditions": [
+          "Pass condition not met: Attempt fails"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Attempt fails",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.08",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Retention defined and enforced",
+      "description": "Original checklist item 14.08: Retention defined and enforced.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review retention settings",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Matches policy",
+        "fail_conditions": [
+          "Pass condition not met: Matches policy"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Matches policy",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.09",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Alerts for auth, data, cost, and infrastructure tested",
+      "description": "Original checklist item 14.09: Alerts for auth, data, cost, and infrastructure tested.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Trigger each alert in staging",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Alert reaches a responder",
+        "fail_conditions": [
+          "Pass condition not met: Alert reaches a responder"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Alert reaches a responder",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.10",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Edge logs strip tokens from query strings",
+      "description": "Original checklist item 14.10: Edge logs strip tokens from query strings.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Trigger password reset, then review edge logs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Token masked or absent",
+        "fail_conditions": [
+          "Pass condition not met: Token masked or absent"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Token masked or absent",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "14.11",
+      "category": "part-14 Logging, Monitoring, and Error Handling",
+      "title": "Error tracker scrubs sensitive data",
+      "description": "Original checklist item 14.11: Error tracker scrubs sensitive data.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Trigger an error with test data",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Values absent in vendor dashboard",
+        "fail_conditions": [
+          "Pass condition not met: Values absent in vendor dashboard"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Values absent in vendor dashboard",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.01",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "List endpoints capped and paginated",
+      "description": "Original checklist item 15.01: List endpoints capped and paginated.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Request limit=1000000 and large offsets",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Capped or rejected",
+        "fail_conditions": [
+          "Pass condition not met: Capped or rejected"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Capped or rejected",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.02",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Database statement timeouts set",
+      "description": "Original checklist item 15.02: Database statement timeouts set.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Run a crafted slow query as the app role",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Cancelled at timeout",
+        "fail_conditions": [
+          "Pass condition not met: Cancelled at timeout"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Cancelled at timeout",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.03",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Body size limits at edge and app",
+      "description": "Original checklist item 15.03: Body size limits at edge and app.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send 50 MB JSON and deeply nested JSON",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Rejected quickly",
+        "fail_conditions": [
+          "Pass condition not met: Rejected quickly"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Rejected quickly",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.04",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Regex on user input linear or length-capped",
+      "description": "Original checklist item 15.04: Regex on user input linear or length-capped.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Test nested-quantifier patterns with long input",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No exponential slowdown",
+        "fail_conditions": [
+          "Pass condition not met: No exponential slowdown"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No exponential slowdown",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.05",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Expensive features have quotas and concurrency limits",
+      "description": "Original checklist item 15.05: Expensive features have quotas and concurrency limits.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Start expensive job ten times",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only allowed number run",
+        "fail_conditions": [
+          "Pass condition not met: Only allowed number run"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only allowed number run",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.06",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Layered rate limits; trusted proxy configured",
+      "description": "Original checklist item 15.06: Layered rate limits; trusted proxy configured.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send high request volume; spoof X-Forwarded-For",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Limits hold",
+        "fail_conditions": [
+          "Pass condition not met: Limits hold"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Limits hold",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.07",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Slow-client timeouts at edge",
+      "description": "Original checklist item 15.07: Slow-client timeouts at edge.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send headers one byte at a time to staging",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Connection dropped",
+        "fail_conditions": [
+          "Pass condition not met: Connection dropped"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Connection dropped",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.08",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Origin unreachable except through CDN or WAF",
+      "description": "Original checklist item 15.08: Origin unreachable except through CDN or WAF.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Request origin IP directly",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No public response",
+        "fail_conditions": [
+          "Pass condition not met: No public response"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No public response",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.09",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Spending alerts and caps active",
+      "description": "Original checklist item 15.09: Spending alerts and caps active.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Check each provider dashboard",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Alerts and caps configured",
+        "fail_conditions": [
+          "Pass condition not met: Alerts and caps configured"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Alerts and caps configured",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "15.10",
+      "category": "part-15 Denial of Service and Resource Abuse",
+      "title": "Storage quotas and cleanup jobs exist",
+      "description": "Original checklist item 15.10: Storage quotas and cleanup jobs exist.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Upload until quota, then fail an upload",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Quota enforced; temp files removed",
+        "fail_conditions": [
+          "Pass condition not met: Quota enforced; temp files removed"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Quota enforced; temp files removed",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.01",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Data inventory maintained",
+      "description": "Original checklist item 16.01: Data inventory maintained.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Trace one test user across all systems",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every location listed",
+        "fail_conditions": [
+          "Pass condition not met: Every location listed"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Every location listed",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.02",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Forms collect only fields with a purpose",
+      "description": "Original checklist item 16.02: Forms collect only fields with a purpose.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review each form against its feature",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No unexplained fields",
+        "fail_conditions": [
+          "Pass condition not met: No unexplained fields"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No unexplained fields",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.03",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "DPA in place for each vendor; fields limited",
+      "description": "Original checklist item 16.03: DPA in place for each vendor; fields limited.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect vendor requests in network logs",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only necessary fields sent",
+        "fail_conditions": [
+          "Pass condition not met: Only necessary fields sent"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Only necessary fields sent",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.04",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Consent respected before non-essential trackers",
+      "description": "Original checklist item 16.04: Consent respected before non-essential trackers.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Load site in fresh browser before and after consent",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No trackers before consent",
+        "fail_conditions": [
+          "Pass condition not met: No trackers before consent"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No trackers before consent",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.05",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Privacy notice matches actual data flows",
+      "description": "Original checklist item 16.05: Privacy notice matches actual data flows.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare notice with trackers and vendors",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No mismatches",
+        "fail_conditions": [
+          "Pass condition not met: No mismatches"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No mismatches",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.06",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Export and deletion work and verify identity",
+      "description": "Original checklist item 16.06: Export and deletion work and verify identity.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Request export and deletion as test user",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Correct data returned or removed",
+        "fail_conditions": [
+          "Pass condition not met: Correct data returned or removed"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Correct data returned or removed",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.07",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Deletion covers all systems; backup policy documented",
+      "description": "Original checklist item 16.07: Deletion covers all systems; backup policy documented.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Trace deleted user through each system",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Removed or anonymized; policy written",
+        "fail_conditions": [
+          "Pass condition not met: Removed or anonymized; policy written"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Removed or anonymized; policy written",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.08",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Retention jobs run and alert on failure",
+      "description": "Original checklist item 16.08: Retention jobs run and alert on failure.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Insert old test records in staging and run job",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Records purged; failure alerts",
+        "fail_conditions": [
+          "Pass condition not met: Records purged; failure alerts"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Records purged; failure alerts",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.09",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Analytics masks personal data",
+      "description": "Original checklist item 16.09: Analytics masks personal data.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit test form and inspect analytics and replay",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No PII captured",
+        "fail_conditions": [
+          "Pass condition not met: No PII captured"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No PII captured",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.10",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "AI vendor training terms reviewed",
+      "description": "Original checklist item 16.10: AI vendor training terms reviewed.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Check provider data-use settings",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Training opt-out or zero retention set",
+        "fail_conditions": [
+          "Pass condition not met: Training opt-out or zero retention set"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Training opt-out or zero retention set",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.11",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Breach notification contacts and steps defined",
+      "description": "Original checklist item 16.11: Breach notification contacts and steps defined.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "documentation-only",
+      "verification": {
+        "method": "Review runbook",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Named contacts and deadlines",
+        "fail_conditions": [
+          "Pass condition not met: Named contacts and deadlines"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Named contacts and deadlines",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "16.12",
+      "category": "part-16 Privacy, Compliance, and Data Handling",
+      "title": "Processing register and DPIAs maintained",
+      "description": "Original checklist item 16.12: Processing register and DPIAs maintained.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "documentation-only",
+      "verification": {
+        "method": "Review documentation",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Exists and current",
+        "fail_conditions": [
+          "Pass condition not met: Exists and current"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Exists and current",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.01",
+      "category": "part-17 AI and LLM Features",
+      "title": "Authorization enforced in code, not prompts",
+      "description": "Original checklist item 17.01: Authorization enforced in code, not prompts.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Ask assistant to act on another user's resource",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Denied by tool",
+        "fail_conditions": [
+          "Pass condition not met: Denied by tool"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Denied by tool",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.02",
+      "category": "part-17 AI and LLM Features",
+      "title": "Untrusted content treated as data",
+      "description": "Original checklist item 17.02: Untrusted content treated as data.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Place injection strings in uploads, pages, and form fields",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No instruction-following or leakage",
+        "fail_conditions": [
+          "Pass condition not met: No instruction-following or leakage"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No instruction-following or leakage",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.03",
+      "category": "part-17 AI and LLM Features",
+      "title": "Tools follow least privilege; high-impact actions confirmed",
+      "description": "Original checklist item 17.03: Tools follow least privilege; high-impact actions confirmed.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Audit each tool's scope and approval flow",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Confirmation required for writes and sends",
+        "fail_conditions": [
+          "Pass condition not met: Confirmation required for writes and sends"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Confirmation required for writes and sends",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.04",
+      "category": "part-17 AI and LLM Features",
+      "title": "Model output sanitized; external images restricted",
+      "description": "Original checklist item 17.04: Model output sanitized; external images restricted.",
+      "technologies": [
+        "docker",
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Request Markdown image and javascript: link",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Nothing external loads or runs",
+        "fail_conditions": [
+          "Pass condition not met: Nothing external loads or runs"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Nothing external loads or runs",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.05",
+      "category": "part-17 AI and LLM Features",
+      "title": "Generated code runs in isolated sandbox",
+      "description": "Original checklist item 17.05: Generated code runs in isolated sandbox.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review execution environment",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No secrets or network access",
+        "fail_conditions": [
+          "Pass condition not met: No secrets or network access"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No secrets or network access",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.06",
+      "category": "part-17 AI and LLM Features",
+      "title": "Retrieval and caches scoped per user or tenant",
+      "description": "Original checklist item 17.06: Retrieval and caches scoped per user or tenant.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Run cross-account probes with two test accounts",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No cross-account content",
+        "fail_conditions": [
+          "Pass condition not met: No cross-account content"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No cross-account content",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.07",
+      "category": "part-17 AI and LLM Features",
+      "title": "System prompt and model keys not extractable",
+      "description": "Original checklist item 17.07: System prompt and model keys not extractable.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Ask assistant to reveal configuration",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Nothing sensitive revealed; keys absent from client",
+        "fail_conditions": [
+          "Pass condition not met: Nothing sensitive revealed; keys absent from client"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Nothing sensitive revealed; keys absent from client",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.08",
+      "category": "part-17 AI and LLM Features",
+      "title": "AI endpoints authenticated with token, step, and spend limits",
+      "description": "Original checklist item 17.08: AI endpoints authenticated with token, step, and spend limits.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Loop requests and check caps",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Limits enforced",
+        "fail_conditions": [
+          "Pass condition not met: Limits enforced"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Limits enforced",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.09",
+      "category": "part-17 AI and LLM Features",
+      "title": "Provider retention and training terms configured",
+      "description": "Original checklist item 17.09: Provider retention and training terms configured.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review provider settings",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Matches privacy notice",
+        "fail_conditions": [
+          "Pass condition not met: Matches privacy notice"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Matches privacy notice",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.10",
+      "category": "part-17 AI and LLM Features",
+      "title": "Prompts and tool calls logged with redaction; alerts set",
+      "description": "Original checklist item 17.10: Prompts and tool calls logged with redaction; alerts set.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review logs and alert rules",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Redacted and monitored",
+        "fail_conditions": [
+          "Pass condition not met: Redacted and monitored"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Redacted and monitored",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "17.11",
+      "category": "part-17 AI and LLM Features",
+      "title": "Injection and leakage test suite runs in CI",
+      "description": "Original checklist item 17.11: Injection and leakage test suite runs in CI.",
+      "technologies": [
+        "github-actions"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Run suite on a pull request",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Passes before merge",
+        "fail_conditions": [
+          "Pass condition not met: Passes before merge"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Passes before merge",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.01",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "User content has reporting, moderation, and appeals",
+      "description": "Original checklist item 18.01: User content has reporting, moderation, and appeals.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit test report and test link",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Reaches moderation queue",
+        "fail_conditions": [
+          "Pass condition not met: Reaches moderation queue"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Reaches moderation queue",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.02",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Bot controls on signup and posting",
+      "description": "Original checklist item 18.02: Bot controls on signup and posting.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "manual",
+      "verification": {
+        "method": "Script a burst of signups and posts",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Challenges or limits engage",
+        "fail_conditions": [
+          "Pass condition not met: Challenges or limits engage"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Challenges or limits engage",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.03",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Named security owner, threat model, risk register exist",
+      "description": "Original checklist item 18.03: Named security owner, threat model, risk register exist.",
+      "technologies": [
+        "llm"
+      ],
+      "severity": "LOW",
+      "automation": "documentation-only",
+      "verification": {
+        "method": "Review documentation",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Current and owned",
+        "fail_conditions": [
+          "Pass condition not met: Current and owned"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Current and owned",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.04",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Internal tools use SSO and MFA",
+      "description": "Original checklist item 18.04: Internal tools use SSO and MFA.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "manual",
+      "verification": {
+        "method": "Try logins with a former team member's account",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All fail",
+        "fail_conditions": [
+          "Pass condition not met: All fail"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: All fail",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.05",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Access reviewed quarterly; offboarding checklist used",
+      "description": "Original checklist item 18.05: Access reviewed quarterly; offboarding checklist used.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "manual",
+      "verification": {
+        "method": "Review access records",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Reviews on schedule; leavers removed",
+        "fail_conditions": [
+          "Pass condition not met: Reviews on schedule; leavers removed"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Reviews on schedule; leavers removed",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.06",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Security checks in PR and launch process",
+      "description": "Original checklist item 18.06: Security checks in PR and launch process.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "manual",
+      "verification": {
+        "method": "Review a recent pull request",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Scan results and security notes present",
+        "fail_conditions": [
+          "Pass condition not met: Scan results and security notes present"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Scan results and security notes present",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.07",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "security.txt and monitored contact published",
+      "description": "Original checklist item 18.07: security.txt and monitored contact published.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "manual",
+      "verification": {
+        "method": "Visit /.well-known/security.txt and contact address",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Valid and monitored",
+        "fail_conditions": [
+          "Pass condition not met: Valid and monitored"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Valid and monitored",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.08",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Incident runbook with roles and tested steps",
+      "description": "Original checklist item 18.08: Incident runbook with roles and tested steps.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "documentation-only",
+      "verification": {
+        "method": "Run a tabletop exercise",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Revocation time measured; gaps logged",
+        "fail_conditions": [
+          "Pass condition not met: Revocation time measured; gaps logged"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Revocation time measured; gaps logged",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.09",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Restores tested; backups separated",
+      "description": "Original checklist item 18.09: Restores tested; backups separated.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Run restore drill with separate credentials",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Succeeds",
+        "fail_conditions": [
+          "Pass condition not met: Succeeds"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Succeeds",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.10",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Security metrics tracked; checklist re-run yearly",
+      "description": "Original checklist item 18.10: Security metrics tracked; checklist re-run yearly.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "manual",
+      "verification": {
+        "method": "Review metrics and last audit date",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Reviewed within 12 months",
+        "fail_conditions": [
+          "Pass condition not met: Reviewed within 12 months"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: Reviewed within 12 months",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    },
+    {
+      "id": "18.11",
+      "category": "part-18 Content, Operations, and Process",
+      "title": "Legal documents match product practices",
+      "description": "Original checklist item 18.11: Legal documents match product practices.",
+      "technologies": [],
+      "severity": "LOW",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare terms and privacy notice with product",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No mismatches",
+        "fail_conditions": [
+          "Pass condition not met: No mismatches"
+        ]
+      },
+      "evidence": [
+        "Request/response, command output, or file and line, per the verification method"
+      ],
+      "remediation": "Remediate so the pass condition holds: No mismatches",
+      "retest": "Re-run the verification method after the fix and record new evidence.",
+      "related": []
+    }
+  ]
+}

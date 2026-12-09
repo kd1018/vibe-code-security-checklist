@@ -1,0 +1,544 @@
+{
+  "domain": "I. JavaScript, Node.js, Next.js and frontend security",
+  "notes": [],
+  "checks": [
+    {
+      "id": "JS-001",
+      "category": "javascript-nextjs",
+      "title": "No secrets in NEXT_PUBLIC_* variables",
+      "description": "NEXT_PUBLIC_* values ship to the browser; any secret there is public.",
+      "technologies": [
+        "nextjs"
+      ],
+      "severity": "CRITICAL",
+      "automation": "automated",
+      "verification": {
+        "method": "Scan env files and config for NEXT_PUBLIC_ variables with secret-like names or values; check the built bundle for them.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No NEXT_PUBLIC_* variable holds a secret.",
+        "fail_conditions": [
+          "Any secret value is exposed via NEXT_PUBLIC_*."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Move the secret to a server-only variable; rotate the exposed value; rebuild.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.03"
+      ]
+    },
+    {
+      "id": "JS-002",
+      "category": "javascript-nextjs",
+      "title": "No client-side credential leakage",
+      "description": "Bundles must not embed service keys, internal tokens, or admin endpoints with credentials.",
+      "technologies": [
+        "javascript",
+        "nextjs",
+        "react",
+        "vue"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Grep the built .next/static or dist output for key patterns and internal hostnames with credentials.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Bundles contain only public configuration.",
+        "fail_conditions": [
+          "Any credential or privileged endpoint detail ships to clients."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Move secrets server-side; rebuild; rotate exposed values.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "VAULT-003"
+      ]
+    },
+    {
+      "id": "JS-003",
+      "category": "javascript-nextjs",
+      "title": "Server-side secrets stay server-side",
+      "description": "Server components/route handlers must not pass secrets into client props or serialized payloads.",
+      "technologies": [
+        "nextjs",
+        "react"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Audit data passed from server to client (props, hydration payloads) for env values and tokens.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only intended public data crosses the server/client boundary.",
+        "fail_conditions": [
+          "Any secret crosses into client-serialized data."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Audit serialization boundaries; strip secrets before props/hydration.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "JS-004",
+      "category": "javascript-nextjs",
+      "title": "DOM XSS sinks reviewed",
+      "description": "innerHTML, dangerouslySetInnerHTML, document.write, and eval-like sinks must not receive unsanitized user data.",
+      "technologies": [
+        "javascript",
+        "react",
+        "vue"
+      ],
+      "severity": "HIGH",
+      "automation": "automated",
+      "verification": {
+        "method": "Search for DOM XSS sinks; trace whether user-controlled data reaches them; test with benign payloads in a test env.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All rich rendering is sanitized (DOMPurify or equivalent) or avoided.",
+        "fail_conditions": [
+          "Any unsanitized user data reaches a DOM sink."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Sanitize with DOMPurify before rendering; prefer textContent/framework escaping.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "03.06"
+      ]
+    },
+    {
+      "id": "JS-005",
+      "category": "javascript-nextjs",
+      "title": "Unsafe HTML rendering prevented",
+      "description": "Markdown/user-content renderers must sanitize output, including links (javascript:) and images.",
+      "technologies": [
+        "javascript"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Render markdown containing <script>, onerror attributes, and javascript: links; inspect output.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Rendered output strips scripts, handlers, and dangerous URL schemes.",
+        "fail_conditions": [
+          "Any active content survives rendering."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use a sanitizer after markdown rendering; allow-list tags/attributes/schemes.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "03.06"
+      ]
+    },
+    {
+      "id": "JS-006",
+      "category": "javascript-nextjs",
+      "title": "React dangerouslySetInnerHTML audited",
+      "description": "Every dangerouslySetInnerHTML must sanitize its input.",
+      "technologies": [
+        "react",
+        "nextjs"
+      ],
+      "severity": "HIGH",
+      "automation": "automated",
+      "verification": {
+        "method": "List all dangerouslySetInnerHTML usages and check each for sanitization.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every usage sanitizes input or renders only trusted static content.",
+        "fail_conditions": [
+          "Any usage renders user-influenced HTML raw."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Wrap usage in a sanitized-html component; remove unnecessary usages.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "JS-007",
+      "category": "javascript-nextjs",
+      "title": "Server Actions enforce authorization",
+      "description": "Next.js Server Actions are public POST endpoints; each must authenticate and authorize like an API route.",
+      "technologies": [
+        "nextjs"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Invoke each Server Action endpoint directly (without the UI) as unauthenticated and as another user.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every action verifies session and object-level rights.",
+        "fail_conditions": [
+          "Any action executes without full server-side authorization."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add auth checks at the top of every action; treat action IDs as public.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-002"
+      ]
+    },
+    {
+      "id": "JS-008",
+      "category": "javascript-nextjs",
+      "title": "API routes enforce authorization",
+      "description": "Route handlers must not rely on middleware-only protection; verify per-route.",
+      "technologies": [
+        "nextjs",
+        "javascript"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Call each API route directly with no/invalid credentials and as a different user/tenant.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each route enforces auth and authorization itself.",
+        "fail_conditions": [
+          "Any route trusts middleware or client state alone."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add per-route guards; share an auth helper across handlers.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.06"
+      ]
+    },
+    {
+      "id": "JS-009",
+      "category": "javascript-nextjs",
+      "title": "Middleware cannot be bypassed",
+      "description": "Middleware matchers can miss paths (encoded URLs, trailing slashes, direct function invocation), leaving routes unprotected.",
+      "technologies": [
+        "nextjs"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Test protected routes with encoded paths, case variations, trailing slashes, and internal rewrite headers (x-middleware-subrequest) in a test env.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All path variants reach the middleware, or routes defend in depth.",
+        "fail_conditions": [
+          "Any variant bypasses middleware-based protection."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Defend in depth: per-route checks plus middleware; review matcher coverage; strip x-middleware-* at the edge.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "JS-010",
+      "category": "javascript-nextjs",
+      "title": "Server-side fetching resists SSRF",
+      "description": "fetch() in route handlers/actions using user-influenced URLs needs the SSRF destination policy.",
+      "technologies": [
+        "nextjs",
+        "javascript"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Identify server-side fetch with user-influenced URLs (previews, imports, webhooks); probe internal targets.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All server-side fetch validates destinations per the SSRF policy.",
+        "fail_conditions": [
+          "Any internal address is fetchable."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Route server fetches through the validated egress helper.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "SSRF-007",
+        "04.01"
+      ]
+    },
+    {
+      "id": "JS-011",
+      "category": "javascript-nextjs",
+      "title": "Prototype pollution resistance",
+      "description": "Deep-merge of user JSON, __proto__ keys, and vulnerable lodash-style merges can pollute Object.prototype.",
+      "technologies": [
+        "javascript"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send JSON bodies with __proto__ and constructor.prototype keys; review deep-merge/clone utilities.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Polluting keys are rejected or merged safely (Map/null-prototype objects).",
+        "fail_conditions": [
+          "Any merge path writes to Object.prototype."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Reject __proto__/constructor keys; use safe merge utilities; update vulnerable deps.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "JS-012",
+      "category": "javascript-nextjs",
+      "title": "Dependency vulnerabilities addressed",
+      "description": "npm audit/OSV must show no unaccepted critical/high in production deps.",
+      "technologies": [
+        "javascript"
+      ],
+      "severity": "HIGH",
+      "automation": "external-tool",
+      "verification": {
+        "method": "Run npm audit --omit=dev or osv-scanner on the lockfile.",
+        "tools": [
+          "npm audit",
+          "osv-scanner"
+        ],
+        "preconditions": [],
+        "expected_secure_behavior": "No unaccepted critical/high findings.",
+        "fail_conditions": [
+          "Any critical/high known vulnerability in production dependencies."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Upgrade/replace packages; enforce audit in CI with a severity threshold.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "10.02"
+      ]
+    },
+    {
+      "id": "JS-013",
+      "category": "javascript-nextjs",
+      "title": "Package install scripts reviewed",
+      "description": "postinstall scripts run arbitrary code; every package with install scripts needs justification.",
+      "technologies": [
+        "javascript"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "List packages with install scripts (npm ls, lockfile inspection); review each for necessity.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every install script is justified and from a trusted package.",
+        "fail_conditions": [
+          "Unexpected or unjustified install scripts exist."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove the dependency or disable scripts (--ignore-scripts) where safe.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "10.07"
+      ]
+    },
+    {
+      "id": "JS-014",
+      "category": "javascript-nextjs",
+      "title": "Supply chain integrity (lockfile, provenance)",
+      "description": "Lockfile committed, npm ci in CI, and registry integrity hashes enforced.",
+      "technologies": [
+        "javascript"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Verify lockfile is committed, CI uses npm ci, and no dependency resolves to mutable refs (git URLs without SHAs).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Reproducible installs with integrity enforcement everywhere.",
+        "fail_conditions": [
+          "Lockfile missing/ignored, npm install in CI, or mutable git dependencies."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Commit lockfile; switch CI to npm ci; pin git deps to SHAs.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "10.05"
+      ]
+    },
+    {
+      "id": "JS-015",
+      "category": "javascript-nextjs",
+      "title": "Source maps not exposed in production",
+      "description": "Sourcemaps reveal original source, comments, and sometimes secrets.",
+      "technologies": [
+        "javascript",
+        "nextjs"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Check production bundles for sourceMappingURL and fetch .map files.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Sourcemaps are absent or access-restricted in production.",
+        "fail_conditions": [
+          "Sourcemaps are publicly downloadable."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Disable production sourcemaps or restrict them to internal users.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "09.08"
+      ]
+    },
+    {
+      "id": "JS-016",
+      "category": "javascript-nextjs",
+      "title": "Auth state not solely client-side",
+      "description": "Client-only auth state (localStorage flags, Redux role) must not gate access to privileged server data.",
+      "technologies": [
+        "javascript",
+        "react",
+        "vue"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Tamper with client-side auth/role storage and attempt privileged API calls.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Server re-verifies every privileged request regardless of client state.",
+        "fail_conditions": [
+          "Tampered client state grants access."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Derive authorization server-side from the session on every request.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-015"
+      ]
+    },
+    {
+      "id": "JS-017",
+      "category": "javascript-nextjs",
+      "title": "Browser storage holds no sensitive tokens",
+      "description": "localStorage/sessionStorage tokens are readable by any XSS; prefer HttpOnly cookies.",
+      "technologies": [
+        "javascript"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect what auth/session material lands in web storage; assess XSS impact.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Session tokens live in HttpOnly Secure SameSite cookies; web storage holds no sensitive tokens.",
+        "fail_conditions": [
+          "Session or refresh tokens are stored in web storage."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Move tokens to HttpOnly cookies; if storage is unavoidable, shorten lifetimes and tighten XSS defenses.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "02.03"
+      ]
+    },
+    {
+      "id": "JS-018",
+      "category": "javascript-nextjs",
+      "title": "Open redirects closed",
+      "description": "Redirect parameters (next, returnTo, callback) must validate destinations against an allow-list.",
+      "technologies": [
+        "web"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Test redirect params with external URLs, protocol-relative URLs, and encoded variants.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Redirects stay within allow-listed destinations.",
+        "fail_conditions": [
+          "Any external/attacker URL is redirected to."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Allow-list redirect targets; default to a safe path on mismatch.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "07.06"
+      ]
+    },
+    {
+      "id": "JS-019",
+      "category": "javascript-nextjs",
+      "title": "postMessage usage validated",
+      "description": "window.postMessage handlers must verify origin and schema; senders must use exact target origins.",
+      "technologies": [
+        "javascript"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Review message event listeners for origin checks and data validation; check targetOrigin arguments.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every listener validates origin and payload; sends use explicit origins (never *).",
+        "fail_conditions": [
+          "Any listener trusts messages without origin/data validation, or sends with *."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Validate event.origin against an allow-list; schema-check payloads; use exact targetOrigin.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}

@@ -1,31 +1,43 @@
 # Vibe Code Security Checklist
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Checks: 197](https://img.shields.io/badge/checks-197-brightgreen.svg)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Checks: 406](https://img.shields.io/badge/checks-406-brightgreen.svg)
 
-**A security audit skill and checklist for vibe-coded websites, AI-built web apps, and SaaS MVPs.**
+**A security audit skill and engine for vibe-coded websites, AI-built web apps, APIs, and SaaS MVPs.**
 
-Built for founders, indie hackers, and developers who shipped an app with Cursor, Lovable, Bolt, Replit, v0, or ChatGPT and want to know what's exposed before users find it. The checklist covers Supabase and Firebase rules, exposed API keys, broken authorization, Stripe webhooks, file uploads, SSRF, prompt injection in AI features, and the other common failures in AI-generated code.
+Built for founders, indie hackers, and developers who shipped an app with Cursor, Lovable, Bolt, Replit, v0, or ChatGPT and want to know what's exposed before users find it. The registry covers the original 199 checks across 18 parts (Supabase/Firebase rules, exposed keys, IDOR, Stripe webhooks, uploads, SSRF, prompt injection) plus 207 technology-aware checks across 13 domains, with an audit engine that discovers your stack, selects the checks that apply, runs safe verification, and reports with evidence.
 
-Every check has an ID, a verification method, and a pass condition, so each item can be marked done with evidence.
+## What's in the box
 
-## Use it as an AI agent skill
+- `checklists/` - the original 18 Markdown parts (199 checks, unchanged)
+- `checks/` - machine-readable registry: `original.json` (generated from the Markdown, verifiably in sync) + `domains/` (207 new checks with verification methods, fail conditions, remediation, retest steps)
+- `engine/` - stdlib-only Python audit engine: discovery, selection, scanners (with secret redaction), scoring, reporting, comparison, approval-gated remediation
+- `tools/` - CLIs: `audit.py`, `project-discovery.py`, `secrets-scan.py`, `dependency-audit.py`, `api-security-check.py`, `report-generator.py`, `quick-check.sh`
+- `tests/` - unit, integration, and security-regression tests with a synthetic vulnerable fixture
+- `examples/` - a real generated report and a CI workflow template
 
-This repo includes a [`SKILL.md`](SKILL.md) so Claude and other agents can run the audit against your project. Copy the folder into your skills directory, or point your agent at the file.
+## Quick start
 
-## Key topics covered
+```bash
+# 1. Fast spot checks (read-only)
+./tools/quick-check.sh -u https://yourapp.example -r ./your-project
 
-- Exposed secrets and API keys in frontend bundles and git history
-- Supabase Row Level Security and Firebase rules
-- Broken authentication and IDOR (broken object-level authorization)
-- XSS, SQL and NoSQL injection, and template injection
-- Payments, Stripe webhooks, and business logic flaws
-- File upload and SSRF vulnerabilities
-- Dependency and supply chain risks, including AI-hallucinated packages
-- Security headers, CSP, CORS, and cookie flags
-- Prompt injection and data leakage in LLM features
-- Privacy, GDPR and CCPA basics, and incident response
+# 2. Full static audit (read-only, offline)
+python3 tools/audit.py --target ./your-project --offline
 
-## Contents
+# 3. Add authorized live checks (benign GET/HEAD/OPTIONS probes only)
+python3 tools/audit.py --target ./your-project --url https://yourapp.example --i-am-authorized
+
+# 4. Remediate with explicit approval (prints a plan; changes nothing without the file)
+python3 tools/audit.py --target ./your-project --mode remediate --approve-file approvals.json
+```
+
+Outputs land in `audit-output/`: `audit-result.json` (machine-readable, CI-ready), `audit-report.md` (executive summary, evidence, score, roadmap). Compare two audits with `--compare previous.json`.
+
+**Requirements:** Python 3.8+ (stdlib only). Optional tools are detected and used when present: gitleaks, pip-audit, osv-scanner, npm. Missing tools are reported as NOT VERIFIED with install guidance, never silently skipped.
+
+**Windows, Linux, macOS:** the engine and tools are pure Python with no shell assumptions; `quick-check.sh` needs bash (Git Bash/WSL on Windows).
+
+## The 18 original parts
 
 | Part | Area | Checks |
 |---|---|:---:|
@@ -48,33 +60,29 @@ This repo includes a [`SKILL.md`](SKILL.md) so Claude and other agents can run t
 | [17](checklists/17-ai-llm.md) | AI and LLM features | 11 |
 | [18](checklists/18-content-operations-process.md) | Content, operations, process | 11 |
 
-## How to use
+## The 13 new domains
 
-1. Scope the audit. List the systems, data, and features in use.
-2. Work through parts in priority order. Start with 01, 02, 03, 12, and 05 for most web apps with accounts or payments.
-3. For each check, run the verification, record evidence (screenshot, log line, request and response), and tick the box only when the pass condition is met.
-4. Log every failure as a ticket with severity, owner, and due date.
-5. Re-run the checklist after major changes and at least once a year.
+Architecture and attack surface (12), expanded auth (16), API security (19), SSRF and custom API providers (18), secrets and credential vaults (16), databases (17), file uploads (14), Python/Flask (18), JavaScript/Next.js (19), AI/LLM (18), payments (14), infrastructure/DevSecOps (16), privacy (10). Each check carries an ID, severity, automation class, verification method, expected secure behavior, fail conditions, evidence requirements, remediation, and retest steps (`schemas/schemas.json`).
 
-## Quick start tooling
+## Scoring, honestly
 
-```bash
-# Check live headers, cookies, and exposed files
-./tools/quick-check.sh -u https://yourapp.example
+The score weights applicable checks by severity and counts only verified PASS results in the numerator; FAIL and NOT VERIFIED both stay in the denominator, so unverified checks lower the score instead of disappearing. The formula and its limitations print in every report. A score is not a guarantee of security; see [docs/limitations.md](docs/limitations.md).
 
-# Check a local repository for secrets and dependency issues
-./tools/quick-check.sh -r ./your-project
-```
+## CI integration
 
-Requires `curl`. Optional: `gitleaks`, `npm`, `trivy`.
+See [examples/ci/github-actions.yml](examples/ci/github-actions.yml): secret scanning, dependency audit, static audit with a configurable severity gate (`--fail-on`), and report artifacts. Informational findings never fail builds.
+
+## Use it as an AI agent skill
+
+[SKILL.md](SKILL.md) defines the workflow for Claude Code and other agents: scope confirmation, discovery, safe checks, evidence rules, approval-gated remediation, and retesting.
 
 ## Scope and responsible use
 
-Run active tests only against systems you own or have written permission to test. This checklist is a technical aid, not legal advice, and it does not replace a professional penetration test for high-value systems. Privacy and compliance items should be reviewed by counsel.
+Run active tests only against systems you own or have written permission to test. This toolkit is a technical aid, not legal advice, and does not replace a professional penetration test for high-value systems. Privacy and compliance items should be reviewed by counsel.
 
-## Contributing
+## Contributing and security
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability in this repository, see [SECURITY.md](SECURITY.md).
+Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities in this repository via [SECURITY.md](SECURITY.md).
 
 ## License
 

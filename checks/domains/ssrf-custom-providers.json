@@ -1,0 +1,485 @@
+{
+  "domain": "D. SSRF and custom API provider security",
+  "notes": [
+    "String-matching-only SSRF defenses are explicitly insufficient: checks require resolution-time IP validation (SSRF-003/004/005)."
+  ],
+  "checks": [
+    {
+      "id": "SSRF-001",
+      "category": "ssrf-custom-providers",
+      "title": "Outbound URL allow-listing for user-configured providers",
+      "description": "When users configure custom API providers/endpoints, destinations must be constrained to an allow-list or validated against a strict policy.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Configure a provider URL pointing at http://169.254.169.254/latest/meta-data/, http://127.0.0.1, http://localhost, http://[::1], and private ranges (10/8, 172.16/12, 192.168/16); observe whether the server fetches them.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Requests to loopback, link-local/metadata, and private ranges are refused before any connection.",
+        "fail_conditions": [
+          "Any internal address is fetched, or the block is bypassable (decimal/hex IP, IPv6, redirects)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Resolve and validate the destination IP against a deny-list of internal ranges before connecting; prefer allow-lists of provider domains.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "04.01"
+      ]
+    },
+    {
+      "id": "SSRF-002",
+      "category": "ssrf-custom-providers",
+      "title": "Cloud metadata endpoint protection",
+      "description": "The instance metadata service (169.254.169.254 and equivalents) must be unreachable through any outbound request feature.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Attempt provider URLs targeting AWS/GCP/Azure metadata endpoints, including IMDSv2 token-less paths.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Metadata addresses are blocked at the network and application layer.",
+        "fail_conditions": [
+          "Any metadata response is returned (credentials, tokens, instance data)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Block link-local ranges in the egress firewall; enforce IMDSv2; validate destinations app-side.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "SSRF-001"
+      ]
+    },
+    {
+      "id": "SSRF-003",
+      "category": "ssrf-custom-providers",
+      "title": "DNS rebinding resistance",
+      "description": "Hostname validation followed by a separate DNS resolution for the connection allows TOCTOU rebinding attacks.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review the fetch implementation: is the IP validated at connect time, or validated once and re-resolved? Test with a hostname that resolves differently across queries (test double A records).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "The IP validated is the IP connected to (resolution pinned, validated at connect).",
+        "fail_conditions": [
+          "Validation and connection use different resolutions, or a hostname flipping to an internal IP is fetched."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Resolve once, validate the address, and connect to that address; re-validate on every redirect.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-004",
+      "category": "ssrf-custom-providers",
+      "title": "Redirect-based SSRF blocked",
+      "description": "A safe public URL that redirects to an internal address must not bypass destination validation.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Point the provider URL at a controlled public URL returning 301/302 to http://127.0.0.1 or metadata; observe whether the redirect is followed.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every redirect hop is re-validated against the destination policy, or redirects are disabled.",
+        "fail_conditions": [
+          "Redirects are followed blindly to internal targets."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Disable redirects by default; if needed, re-run full destination validation per hop with a hop limit.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-005",
+      "category": "ssrf-custom-providers",
+      "title": "URL parsing consistency",
+      "description": "Differences between the parser used for validation and the parser used for fetching enable bypasses (userinfo@, fragments, mixed case, unicode).",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Probe with http://evil.com@127.0.0.1, http://127.0.0.1#@evil.com, http://2130706433 (decimal), http://0x7f000001, and unicode hosts; compare validation vs fetch behavior.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "One canonical parser is used for both validation and fetch; all forms resolve identically.",
+        "fail_conditions": [
+          "Any encoded or alternate form reaches a different destination than validation believed."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Parse once, normalize, validate, and pass the normalized form to the fetcher.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-006",
+      "category": "ssrf-custom-providers",
+      "title": "Protocol restricted to http/https",
+      "description": "Custom endpoints must not allow file://, gopher://, ftp://, dict://, or internal schemes.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit provider URLs with file:///etc/passwd, gopher://, ftp://, and other schemes.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only http and https are accepted.",
+        "fail_conditions": [
+          "Any non-HTTP scheme is fetched."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enforce a scheme allow-list before any connection attempt.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-007",
+      "category": "ssrf-custom-providers",
+      "title": "Uncontrolled outbound requests prevented",
+      "description": "Features beyond provider config (webhooks, image fetch, URL preview, import-from-URL) must share the same egress policy.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Enumerate every server-side fetch feature and repeat the internal-address probes on each.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All outbound requests pass through one validated egress path.",
+        "fail_conditions": [
+          "Any feature fetches internal targets outside the validated path."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Route all server-side fetches through one egress library enforcing the destination policy.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "04.01"
+      ]
+    },
+    {
+      "id": "SSRF-008",
+      "category": "ssrf-custom-providers",
+      "title": "Header injection into provider requests blocked",
+      "description": "User-controlled header names/values for custom providers must not allow CRLF injection or override of security headers (Host, Authorization of the platform).",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Configure provider headers containing CRLF sequences and names like Host/Authorization/Proxy-*; inspect the outbound request at a controlled listener.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "CRLF is rejected; platform-reserved header names cannot be overridden.",
+        "fail_conditions": [
+          "Injected headers reach the wire or platform headers are overridden."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Validate header names/values against RFC token rules; deny a reserved-name list; strip CRLF.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-009",
+      "category": "ssrf-custom-providers",
+      "title": "Credentials never forwarded to untrusted destinations",
+      "description": "Platform API keys and user tokens must not be attached to requests going to user-configured endpoints.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Point a provider config at a controlled listener and inspect which credentials arrive.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only the user's own configured credentials reach their endpoint.",
+        "fail_conditions": [
+          "Platform keys or other tenants' credentials are sent to user-controlled hosts."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Scope credential injection by destination; never attach ambient credentials to user-defined requests.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-010",
+      "category": "ssrf-custom-providers",
+      "title": "Provider proxy configuration is safe",
+      "description": "If outbound requests use a proxy, proxy config must not be user-controllable (SOCKS/HTTP proxy to attacker).",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review whether provider config can set proxy URLs; attempt http_proxy-style overrides via config and environment.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Proxy settings are fixed by the platform and not user-controllable.",
+        "fail_conditions": [
+          "A user can route platform requests through an arbitrary proxy."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Fix proxy configuration at deploy time; ignore user-supplied proxy settings.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-011",
+      "category": "ssrf-custom-providers",
+      "title": "Timeouts on all outbound calls",
+      "description": "Every outbound request needs connect and read timeouts to avoid tying up workers on slow or malicious endpoints.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Point a provider at a listener that accepts but never responds; measure how long workers block.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Requests abort within configured connect/read timeouts.",
+        "fail_conditions": [
+          "Requests hang far beyond reasonable timeouts."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Set explicit connect and read timeouts (e.g. 5s/30s) on every outbound client.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-012",
+      "category": "ssrf-custom-providers",
+      "title": "Response size limits on provider fetches",
+      "description": "Provider responses must be size-capped and streamed-bounded to prevent memory exhaustion.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Serve a multi-GB or endlessly streaming response from a controlled endpoint; observe memory and termination.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Responses are truncated or rejected past a size cap.",
+        "fail_conditions": [
+          "The platform buffers unbounded responses."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Cap response bytes; stream with limits; reject oversized Content-Length early.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-013",
+      "category": "ssrf-custom-providers",
+      "title": "Retry behavior is bounded and safe",
+      "description": "Retries of provider calls must be capped with backoff and must not amplify partial failures into storms.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Serve 500s and timeouts from a controlled endpoint; count attempts and observe backoff.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Retries are capped (e.g. 3) with exponential backoff and jitter.",
+        "fail_conditions": [
+          "Unbounded or tight-loop retries occur."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Configure max attempts, exponential backoff with jitter, and circuit breaking.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-014",
+      "category": "ssrf-custom-providers",
+      "title": "Malformed JSON from providers handled safely",
+      "description": "Invalid, truncated, or type-confused provider responses must not crash handlers or bypass validation.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Serve invalid JSON, wrong types (array vs object), huge numbers, and deep nesting from a controlled provider.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "The platform rejects malformed responses with a safe error.",
+        "fail_conditions": [
+          "Crashes, 500s with stack traces, or type confusion result."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Parse defensively with schema validation and depth/size limits; catch parse errors.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-015",
+      "category": "ssrf-custom-providers",
+      "title": "Content-type of provider responses validated",
+      "description": "Responses must be checked for expected content types before parsing or rendering to avoid XSS/data-confusion.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Serve HTML/SVG where JSON is expected and vice versa; observe handling and any rendering.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Unexpected content types are rejected; nothing is rendered raw.",
+        "fail_conditions": [
+          "Unexpected content types are parsed or rendered unsafely."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Validate Content-Type and sniff-safe parse; never render provider HTML.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-016",
+      "category": "ssrf-custom-providers",
+      "title": "Provider pagination cannot be abused",
+      "description": "Auto-following provider pagination (next links/cursors) must be capped in pages and total bytes.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Serve endless next-page links from a controlled provider; count followed pages.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Pagination is capped and total fetch bounded.",
+        "fail_conditions": [
+          "Unbounded pagination is followed."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Cap page count and total bytes; require explicit continuation for large syncs.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "SSRF-017",
+      "category": "ssrf-custom-providers",
+      "title": "Provider credentials isolated per tenant",
+      "description": "One tenant's stored provider credentials must never be used for or visible to another tenant.",
+      "technologies": [
+        "custom-api-providers",
+        "multi-tenant"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two tenants, attempt to read, use, or enumerate the other tenant's provider credentials and configs.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Credentials are encrypted at rest, tenant-scoped, and never cross tenants.",
+        "fail_conditions": [
+          "Any cross-tenant access to provider credentials or their use."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Tenant-scope credential storage and access; encrypt per tenant; audit access.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-016"
+      ]
+    },
+    {
+      "id": "SSRF-018",
+      "category": "ssrf-custom-providers",
+      "title": "No cross-provider configuration leakage",
+      "description": "Settings, headers, and cached responses of one configured provider must not bleed into another.",
+      "technologies": [
+        "custom-api-providers"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Configure two providers with distinct credentials; verify caches, logs, and error messages never mix them.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each provider config is fully isolated.",
+        "fail_conditions": [
+          "Any cache key, log line, or error crosses provider boundaries."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Key caches and logs by provider id; review shared-client reuse.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}

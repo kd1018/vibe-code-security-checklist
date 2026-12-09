@@ -1,0 +1,312 @@
+{
+  "domain": "A. Application architecture and attack surface",
+  "notes": [
+    "Entry-point/trust-boundary bullets from the brief that overlap originals 01.06-01.09 are covered there; these checks cover the architecture-level view."
+  ],
+  "checks": [
+    {
+      "id": "ARCH-001",
+      "category": "application-architecture",
+      "title": "Architecture and data-flow documentation exists",
+      "description": "An up-to-date architecture diagram and data-flow description lets the audit scope trust boundaries instead of guessing them.",
+      "technologies": [],
+      "severity": "INFORMATIONAL",
+      "automation": "documentation-only",
+      "verification": {
+        "method": "Ask for or draw the architecture: components, data stores, external services, and where user-controlled data enters.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "A current diagram exists and matches the deployed system.",
+        "fail_conditions": [
+          "No documentation, or documentation contradicts the observed system."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Produce a one-page component and data-flow diagram; update it on major changes.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "ARCH-002",
+      "category": "application-architecture",
+      "title": "Entry-point inventory is complete",
+      "description": "Enumerate every way in: HTTP routes, webhooks, WebSockets, uploads, background job triggers, admin panels, inbound email handlers.",
+      "technologies": [],
+      "severity": "INFORMATIONAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "List routes from the framework (flask routes, next build output, Django urls.py, express router) and reconcile with observed traffic.",
+        "tools": [
+          "framework route listing"
+        ],
+        "preconditions": [],
+        "expected_secure_behavior": "Every entry point is inventoried and inside the audit scope.",
+        "fail_conditions": [
+          "Undocumented or forgotten entry points are found (old API versions, test routes, cron triggers)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Generate the route inventory from code and diff it against the documented list each release.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "ARCH-003",
+      "category": "application-architecture",
+      "title": "Trust boundaries are identified and enforced",
+      "description": "Wherever data crosses a trust boundary (browser to server, server to third-party API, tenant to shared infra) validation and authorization must be explicit.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Walk the data-flow diagram; for each boundary name the validation and authorization control and inspect its implementation.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each boundary has a named, implemented control.",
+        "fail_conditions": [
+          "Data crosses a boundary on implicit trust (e.g. an internal service accepting unauthenticated requests)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add explicit validation and authorization at each boundary; document any intentional trust.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "ARCH-004",
+      "category": "application-architecture",
+      "title": "Sensitive data flows are tracked end to end",
+      "description": "PII, credentials, tokens, and payment data must be traceable from entry to storage to third parties so no flow bypasses protection.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Pick each sensitive data class and trace it through code: entry point, processing, storage, logs, exports, third-party calls.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every sensitive flow is documented and protected at each hop.",
+        "fail_conditions": [
+          "Sensitive data appears at an unexpected hop (analytics events, logs, error reports, third-party webhooks)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove the leak or protect the hop; record the flow in the data inventory.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "14.01",
+        "16.01"
+      ]
+    },
+    {
+      "id": "ARCH-005",
+      "category": "application-architecture",
+      "title": "Internal services are not exposed to the network",
+      "description": "Databases, caches, metrics, admin dashboards, and message brokers must not be reachable from untrusted networks.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "With written authorization, scan open ports from an external vantage point and compare listening services with the intended public set.",
+        "tools": [
+          "nmap (authorized)",
+          "cloud security group review"
+        ],
+        "preconditions": [
+          "Written authorization for port scanning"
+        ],
+        "expected_secure_behavior": "Only intended public services (typically 80/443) are reachable.",
+        "fail_conditions": [
+          "Database, cache, dashboard, or debug ports answer from the internet."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Bind internal services to localhost or a private network; enforce firewall or security-group rules.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "ARCH-006",
+      "category": "application-architecture",
+      "title": "Administrative endpoints are isolated and authenticated",
+      "description": "Admin UI and operations endpoints require strong authentication and must not be reachable as a regular user.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Probe known admin paths (/admin, /dashboard, /_admin, /manage) unauthenticated and as a regular user; review access-control configuration.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Admin endpoints return 401/403 and are additionally restricted (network, SSO, MFA) where feasible.",
+        "fail_conditions": [
+          "Any admin functionality executes or returns data without admin authentication."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enforce server-side admin role checks on every admin route; add network restriction and MFA where possible.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.09"
+      ]
+    },
+    {
+      "id": "ARCH-007",
+      "category": "application-architecture",
+      "title": "Debug and development endpoints are disabled in production",
+      "description": "Framework consoles, actuators, profilers, and sample routes must not exist in production builds.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Probe stack-appropriate paths (/debug, /console, /actuator, /actuator/env, /_profiler, /telescope, /elmah.axd); review build configuration.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All debug surfaces return 404/403 in production.",
+        "fail_conditions": [
+          "Any debug console, environment dump, or profiler responds."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Disable debug features in production configuration and strip them at build time.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "PY-016"
+      ]
+    },
+    {
+      "id": "ARCH-008",
+      "category": "application-architecture",
+      "title": "No insecure defaults remain",
+      "description": "Default credentials, sample data, demo modes, and framework default pages must be removed or hardened.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review deployment configuration and databases for default accounts, seeded admin users, demo tenants, and unchanged default secrets.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No default or sample configuration is reachable or usable.",
+        "fail_conditions": [
+          "A default login works, a demo mode is enabled, or default pages expose stack details."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove sample assets, rotate every default credential, and fail startup on default secrets.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.05"
+      ]
+    },
+    {
+      "id": "ARCH-009",
+      "category": "application-architecture",
+      "title": "Hidden routes and undocumented endpoints are reviewed",
+      "description": "Undocumented routes, legacy API versions, and feature-flagged endpoints often ship without the review public ones get.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Diff the framework route list against API documentation; probe common hidden paths; review feature-flagged code paths.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every deployed route is intentional, documented, and equally protected.",
+        "fail_conditions": [
+          "Hidden or legacy routes exist that lack current authentication or validation."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Delete unused routes; bring kept routes under the same auth and review as the public API.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "ARCH-010",
+      "category": "application-architecture",
+      "title": "Application runs with least-privilege permissions",
+      "description": "The runtime identity (OS user, database user, cloud role, API tokens) should hold only the permissions the app needs.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review the OS user, DB grants, cloud IAM policies, and third-party token scopes used by the application.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each identity is scoped to required actions and resources only.",
+        "fail_conditions": [
+          "The app runs as root/superuser, uses a database owner account, or holds wildcard IAM permissions."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Scope each identity down; create per-service credentials with minimal grants.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "ARCH-011",
+      "category": "application-architecture",
+      "title": "No unnecessary exposed services",
+      "description": "Every open port and deployed service should have an owner and a reason; anything else is attack surface.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Compare running services (systemctl, docker ps, cloud console) with the architecture inventory.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every exposed service is intentional and documented.",
+        "fail_conditions": [
+          "Unexpected services run (old versions, test instances, unused agents)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Stop and remove unneeded services; document the keepers.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "ARCH-012",
+      "category": "application-architecture",
+      "title": "Data-flow analysis covers write paths",
+      "description": "Reads get attention; writes (imports, webhooks, queue consumers, batch jobs) are equally security-relevant entry paths.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "List every write path into each data store and confirm each validates and authorizes like the HTTP API does.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All write paths apply the same validation and authorization as the API.",
+        "fail_conditions": [
+          "A non-HTTP write path trusts its input (e.g. a queue consumer inserting unvalidated payloads)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Route all writes through shared validation/authorization layers, not ad-hoc handlers.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}

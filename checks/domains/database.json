@@ -1,0 +1,448 @@
+{
+  "domain": "F. Database and data security",
+  "notes": [],
+  "checks": [
+    {
+      "id": "DB-001",
+      "category": "database-security",
+      "title": "SQL injection resistance",
+      "description": "All queries must use parameter binding; string-built SQL with user input is injectable.",
+      "technologies": [
+        "postgresql",
+        "mysql"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for string-formatted SQL (f-strings/%s/concat in query calls); send classic probes (', OR 1=1, UNION) to every input that reaches a query, in an authorized test env.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All queries are parameterized; probes are inert.",
+        "fail_conditions": [
+          "Any probe alters query behavior or any string-built SQL uses user input."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use parameterized queries/ORM bindings everywhere; ban string-built SQL in review.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "03.01"
+      ]
+    },
+    {
+      "id": "DB-002",
+      "category": "database-security",
+      "title": "NoSQL injection resistance",
+      "description": "MongoDB-style operator injection ($where, $gt) and unvalidated JSON-to-query mapping must be blocked.",
+      "technologies": [
+        "mongodb"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send operator objects such as {'$gt': ''} in place of string fields; review query construction from request JSON.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Operators in values are treated as data, not query syntax.",
+        "fail_conditions": [
+          "Any operator injection alters the query."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Validate and coerce input types before building queries; disallow $-prefixed keys from clients.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "DB-003",
+      "category": "database-security",
+      "title": "ORM used safely",
+      "description": "ORM raw-query escape hatches (raw(), extra(), execute()) reintroduce injection if fed user input.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search for raw SQL escape hatches in ORM code and check whether any user input reaches them.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Raw queries take no user input, or use bound parameters.",
+        "fail_conditions": [
+          "Any raw query interpolates user input."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Refactor to ORM filters or bound parameters in raw calls.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "DB-004",
+      "category": "database-security",
+      "title": "Database account has least privilege",
+      "description": "The application's DB user should lack DDL, GRANT, and cross-database rights beyond its needs.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect the DB roles/grants used by the application in each environment.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "App user has only needed CRUD on its schema.",
+        "fail_conditions": [
+          "App connects as superuser/owner or holds DDL/GRANT."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Create a least-privilege role; migrate the app to it.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "DB-005",
+      "category": "database-security",
+      "title": "Row-level authorization enforced",
+      "description": "Per-record access rules must be enforced in the database or a single data-access layer, not per-endpoint.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two test accounts, attempt cross-record reads/writes through every endpoint and directly against exposed query interfaces.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Row-level rules hold for every access path.",
+        "fail_conditions": [
+          "Any path returns or mutates another user's rows."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Implement RLS or a scoped data-access layer; add isolation tests.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-005",
+        "12.01"
+      ]
+    },
+    {
+      "id": "DB-006",
+      "category": "database-security",
+      "title": "Supabase RLS enabled and policies tested",
+      "description": "Every table exposed via PostgREST needs RLS enabled with explicit policies; the anon key is powerful without them.",
+      "technologies": [
+        "supabase"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "List tables and confirm RLS is enabled; as anon and as two users, attempt reads/writes outside policy; test the service key is server-only.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "RLS on every exposed table; policies deny cross-user access; service key never client-side.",
+        "fail_conditions": [
+          "Any table lacks RLS or any policy allows cross-user access."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enable RLS and write least-privilege policies per table; move service-key usage server-side.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "12.01"
+      ]
+    },
+    {
+      "id": "DB-007",
+      "category": "database-security",
+      "title": "Firebase Security Rules least-privilege",
+      "description": "Firestore/RTDB/Storage rules must default-deny and validate auth, ownership, and field-level writes.",
+      "technologies": [
+        "firebase"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Review rules; with two test users attempt cross-user reads/writes and field escalation via the client SDK.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Default deny; per-collection rules enforce ownership and field constraints.",
+        "fail_conditions": [
+          "Any rule allows broader access than intended (true, auth!=null only)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Write explicit per-path rules with ownership and field validation; test with the emulator suite.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "12.02"
+      ]
+    },
+    {
+      "id": "DB-008",
+      "category": "database-security",
+      "title": "Tenant isolation at the database layer",
+      "description": "Shared-schema multi-tenant apps must scope every query by tenant, ideally enforced by RLS.",
+      "technologies": [
+        "multi-tenant"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two tenants, attempt cross-tenant queries via IDs, search, exports, and reporting endpoints.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every query is tenant-scoped and cross-tenant attempts fail.",
+        "fail_conditions": [
+          "Any cross-tenant row is readable or writable."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add tenant columns with RLS policies; scope ORM context per request.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-016"
+      ]
+    },
+    {
+      "id": "DB-009",
+      "category": "database-security",
+      "title": "Database not network-exposed",
+      "description": "Database ports must not listen on public interfaces; access only from app subnets.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "With authorization, probe the DB port from an external network; review security groups/bind addresses.",
+        "tools": [],
+        "preconditions": [
+          "Written authorization for port scanning"
+        ],
+        "expected_secure_behavior": "DB ports are unreachable externally.",
+        "fail_conditions": [
+          "The DB answers from the internet."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Bind to private interfaces; restrict security groups to app subnets.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "ARCH-005"
+      ]
+    },
+    {
+      "id": "DB-010",
+      "category": "database-security",
+      "title": "Strong database authentication",
+      "description": "DB auth needs strong unique passwords per environment, no default accounts, and TLS for connections.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review DB users, password policy, environment separation, and whether connections require TLS.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Unique strong credentials per env; TLS enforced; defaults removed.",
+        "fail_conditions": [
+          "Shared/weak/default credentials or plaintext connections."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Rotate to unique strong credentials; require TLS; disable default accounts.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "DB-011",
+      "category": "database-security",
+      "title": "Migrations are safe and reviewed",
+      "description": "Migrations can drop columns, weaken constraints, or disable RLS; they need review like code.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review recent migrations for dropped constraints, disabled RLS, added permissive policies, and data exposure.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Migrations preserve or strengthen security invariants.",
+        "fail_conditions": [
+          "A migration weakens constraints, RLS, or permissions."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add migration review checklist; test RLS after migrations in CI.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "DB-012",
+      "category": "database-security",
+      "title": "Database backups protected",
+      "description": "Backups need encryption, access control, and tested restoration with the same protections.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review backup storage permissions and encryption; perform a test restore and verify access controls on restored data.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Backups encrypted, access-restricted, and restore-tested.",
+        "fail_conditions": [
+          "Backups readable broadly, unencrypted, or never restored in test."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Encrypt and restrict backups; schedule restore drills.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "VAULT-006"
+      ]
+    },
+    {
+      "id": "DB-013",
+      "category": "database-security",
+      "title": "Sensitive data retention minimized",
+      "description": "Data no longer needed must be deleted or anonymized on schedule.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare stored data classes against the retention policy; verify deletion/anonymization jobs run.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Retention matches policy and jobs run verifiably.",
+        "fail_conditions": [
+          "Data kept beyond policy with no deletion path."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Implement retention jobs; document and monitor them.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "16.03"
+      ]
+    },
+    {
+      "id": "DB-014",
+      "category": "database-security",
+      "title": "Encryption at rest for sensitive fields",
+      "description": "Where required (credentials, tokens, health/financial data), fields must be encrypted at rest beyond disk encryption.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Identify sensitive fields; inspect whether they are application-level encrypted or plaintext in the DB.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Sensitive fields are encrypted (or hashed, for passwords/keys) at the application layer where required.",
+        "fail_conditions": [
+          "Sensitive fields are stored plaintext."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add application-layer encryption or hashing; rotate existing data.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "08.09"
+      ]
+    },
+    {
+      "id": "DB-015",
+      "category": "database-security",
+      "title": "Database errors leak nothing",
+      "description": "DB errors returned to clients must not include SQL, table/column names, or connection details.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Trigger constraint violations and bad queries; inspect client-facing responses.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Clients get generic errors; details stay in server logs.",
+        "fail_conditions": [
+          "SQL, schema names, or connection strings reach the client."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Catch DB errors at the boundary; return generic messages with correlation ids.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "API-013"
+      ]
+    },
+    {
+      "id": "DB-016",
+      "category": "database-security",
+      "title": "Raw SQL execution interfaces restricted",
+      "description": "Admin SQL consoles, query runners, and BI-style raw query features must be tightly restricted and audited.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Enumerate raw-query features; test their authorization and auditing as a non-admin.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only admins can run raw queries; all runs are audited.",
+        "fail_conditions": [
+          "Any non-admin raw query path exists."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Restrict to admin roles; audit every execution; prefer read-only replicas.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "DB-017",
+      "category": "database-security",
+      "title": "Excessive database permissions on schemas/tables",
+      "description": "Grants should be per-table and per-action where the DB supports it, not blanket ALL.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review GRANT statements and role memberships for blanket permissions.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Grants are scoped to needed tables and actions.",
+        "fail_conditions": [
+          "Blanket ALL PRIVILEGES or cross-schema grants exist without justification."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Re-grant scoped permissions; drop unused roles.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}

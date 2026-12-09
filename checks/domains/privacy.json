@@ -1,0 +1,258 @@
+{
+  "domain": "M. Privacy and data protection",
+  "notes": [],
+  "checks": [
+    {
+      "id": "PRIV-001",
+      "category": "privacy-data-protection",
+      "title": "Data collection is minimized",
+      "description": "Collect only data the product needs; excess collection is excess breach impact.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Inventory collected data fields across signup, profiles, telemetry; map each to a product need.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every collected field has a stated need.",
+        "fail_conditions": [
+          "Fields are collected without a purpose (default SDK telemetry, full contacts, precise location)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove unjustified collection; configure SDKs to minimal telemetry.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PRIV-002",
+      "category": "privacy-data-protection",
+      "title": "Sensitive data identified and protected",
+      "description": "Special-category data (health, financial, government ids) needs explicit handling rules.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Identify sensitive data classes in the schema and verify their protections (encryption, access control, masking).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Sensitive classes are documented and protected.",
+        "fail_conditions": [
+          "Sensitive data is stored without identification or extra protection."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Classify data; apply encryption/masking and access rules per class.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PRIV-003",
+      "category": "privacy-data-protection",
+      "title": "Retention limits enforced",
+      "description": "Personal data must be deleted or anonymized when no longer needed.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare data ages against the retention policy; verify deletion jobs run and log.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Retention is enforced automatically and verifiably.",
+        "fail_conditions": [
+          "Personal data persists indefinitely by default."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Implement scheduled deletion/anonymization; monitor the jobs.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "DB-013",
+        "16.03"
+      ]
+    },
+    {
+      "id": "PRIV-004",
+      "category": "privacy-data-protection",
+      "title": "Account/data deletion workflow works end to end",
+      "description": "Deletion requests must actually delete (or anonymize) across primary stores, backups, and third parties.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Delete a test account and verify removal across DB, search indexes, caches, analytics, and processors.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Deletion propagates everywhere within the stated window.",
+        "fail_conditions": [
+          "Data survives deletion in any store or third party."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Build a deletion pipeline covering all stores; verify with tests; document processor deletion.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "16.04"
+      ]
+    },
+    {
+      "id": "PRIV-005",
+      "category": "privacy-data-protection",
+      "title": "No cross-tenant data leakage in analytics/exports",
+      "description": "Aggregations, exports, and shared dashboards must not mix tenants.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "With two tenants, check exports, dashboards, and analytics for cross-tenant rows or identifiers.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Every export and dashboard is tenant-scoped.",
+        "fail_conditions": [
+          "Any cross-tenant data appears."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Scope analytics pipelines by tenant; test exports with multi-tenant fixtures.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "AUTH-016"
+      ]
+    },
+    {
+      "id": "PRIV-006",
+      "category": "privacy-data-protection",
+      "title": "Analytics collection is safe",
+      "description": "Analytics must not capture PII in URLs, form values, or session recordings.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Inspect analytics events and session-recording configs for PII capture (emails, tokens in URLs, masked inputs).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No PII flows to analytics; recordings mask inputs.",
+        "fail_conditions": [
+          "PII appears in analytics properties or recordings."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Configure PII blocking/masking; strip query strings; audit event schemas.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PRIV-007",
+      "category": "privacy-data-protection",
+      "title": "No personal data in logs",
+      "description": "Logs must not contain personal data beyond operational necessity, and never credentials.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Sample application/access logs for emails, names, ids, and request bodies.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Logs are minimized and redacted.",
+        "fail_conditions": [
+          "Personal data or request bodies are logged routinely."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Redact at the logging layer; log ids instead of values; restrict log access.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "14.01",
+        "VAULT-004"
+      ]
+    },
+    {
+      "id": "PRIV-008",
+      "category": "privacy-data-protection",
+      "title": "Exports are authorized and safe",
+      "description": "Data export features need ownership checks, rate limits, and safe formats.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Export as a test user; attempt exports of other users' data and mass-export abuse.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Exports are ownership-scoped and rate-limited.",
+        "fail_conditions": [
+          "Any export leaks others' data or allows unbounded bulk extraction."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Authorize exports per record set; rate-limit; watermark or audit large exports.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "API-016"
+      ]
+    },
+    {
+      "id": "PRIV-009",
+      "category": "privacy-data-protection",
+      "title": "Bulk download resistance",
+      "description": "APIs and pages must resist scraping-scale extraction of user data.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Measure extraction rate limits on listing/search endpoints within authorization.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Bulk extraction is rate-limited and alerted on.",
+        "fail_conditions": [
+          "Unbounded enumeration of user data is possible."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add enumeration-resistant rate limits and alerting on scraping patterns.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "PRIV-010",
+      "category": "privacy-data-protection",
+      "title": "Privacy configuration reviewed",
+      "description": "Cookie consent, tracking flags, data-sharing defaults, and public profile defaults must match the privacy notice.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Compare actual defaults (tracking before consent, public-by-default profiles) with the privacy notice.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Behavior matches the notice; consent gates tracking.",
+        "fail_conditions": [
+          "Tracking runs before consent or defaults are more public than stated."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Align defaults and consent gating with the notice; re-verify after changes.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}

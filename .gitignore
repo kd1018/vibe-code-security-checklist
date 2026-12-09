@@ -11,3 +11,12 @@ reports/
 # Secrets must never be committed
 .env
 .env.*
+
+# Audit engine output
+audit-output/
+
+# Test fixture intentionally includes a synthetic .env (no real secrets)
+!tests/fixtures/vulnerable-app/.env
+
+__pycache__/
+*.pyc

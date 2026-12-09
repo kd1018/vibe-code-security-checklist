@@ -1,0 +1,429 @@
+{
+  "domain": "L. Infrastructure, deployment and DevSecOps",
+  "notes": [],
+  "checks": [
+    {
+      "id": "INFRA-001",
+      "category": "infrastructure-devsecops",
+      "title": "Docker images run non-root",
+      "description": "Containers running as root turn container escapes into host root.",
+      "technologies": [
+        "docker"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Check Dockerfiles for USER directives and run containers to inspect the runtime user.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All services run as non-root users.",
+        "fail_conditions": [
+          "Any container runs as root without justification."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add a USER directive; drop capabilities; use minimal base images.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "INFRA-002",
+      "category": "infrastructure-devsecops",
+      "title": "No container privilege escalation",
+      "description": "--privileged, added capabilities, and hostPath mounts must be justified and minimized.",
+      "technologies": [
+        "docker",
+        "kubernetes"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review compose/k8s specs for privileged mode, CAP_* additions, and host mounts.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No privileged containers; capabilities and host mounts are minimal and justified.",
+        "fail_conditions": [
+          "Privileged containers or broad host mounts exist."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove privileged flags; drop capabilities; scope volumes.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "INFRA-003",
+      "category": "infrastructure-devsecops",
+      "title": "Docker socket not exposed to containers",
+      "description": "Mounting /var/run/docker.sock gives containers host control.",
+      "technologies": [
+        "docker"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search compose/Dockerfiles/k8s specs for docker.sock mounts.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "No container mounts the Docker socket.",
+        "fail_conditions": [
+          "Any container mounts docker.sock."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Remove the mount; use rootless builders or remote APIs with scoped auth.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "INFRA-004",
+      "category": "infrastructure-devsecops",
+      "title": "Kubernetes RBAC least privilege",
+      "description": "Service accounts must have minimal roles; default accounts must not be auto-mounted with broad rights.",
+      "technologies": [
+        "kubernetes"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review roles/bindings and service account usage; check automountServiceAccountToken settings.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Each workload has a scoped service account; tokens are not auto-mounted unless needed.",
+        "fail_conditions": [
+          "cluster-admin or wildcard permissions, or default SA tokens everywhere."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Scope roles per workload; disable token automount where unused.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "INFRA-005",
+      "category": "infrastructure-devsecops",
+      "title": "Cloud IAM least privilege",
+      "description": "Cloud roles used by the app and CI must be scoped to required actions/resources.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review IAM policies for wildcards and unused permissions; check access analyzer findings.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Policies are scoped; findings are triaged.",
+        "fail_conditions": [
+          "Wildcard actions/resources or long-unreviewed broad policies."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Scope policies; enable analyzer/least-privilege recommendations; review regularly.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "INFRA-006",
+      "category": "infrastructure-devsecops",
+      "title": "CI/CD secrets not exposed",
+      "description": "CI logs, artifacts, and PR contexts must not leak secrets; forked PRs must not access secrets.",
+      "technologies": [
+        "github-actions"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Review workflow logs and artifacts for secret material; check whether untrusted PRs get secret access (pull_request_target).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Secrets are masked, never in artifacts, and unavailable to untrusted contexts.",
+        "fail_conditions": [
+          "Any secret appears in logs/artifacts or reaches forked PRs."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use secret masking and OIDC; never expose secrets to pull_request_target; audit artifacts.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "11.02"
+      ]
+    },
+    {
+      "id": "INFRA-007",
+      "category": "infrastructure-devsecops",
+      "title": "No untrusted workflow execution",
+      "description": "Workflows must not run unreviewed code from forks with elevated tokens or self-hosted runners.",
+      "technologies": [
+        "github-actions"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Review triggers (pull_request_target, workflow_run) and runner types for code-from-fork paths.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Untrusted code never runs with elevated privileges.",
+        "fail_conditions": [
+          "A fork can trigger privileged workflows or land on persistent self-hosted runners."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Require approval for fork runs; isolate runners; never checkout fork code in privileged jobs.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "11.01"
+      ]
+    },
+    {
+      "id": "INFRA-008",
+      "category": "infrastructure-devsecops",
+      "title": "Dependencies pinned in CI and deploys",
+      "description": "Base images, actions, and packages must be pinned to immutable references.",
+      "technologies": [
+        "docker",
+        "github-actions"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Check Dockerfiles for :latest, workflows for branch-pinned actions, and package files for unpinned ranges.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All external references are immutable (digests, SHAs, exact versions).",
+        "fail_conditions": [
+          "Any mutable reference (latest, main, ^x.y in production builds)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Pin images by digest, actions by SHA, packages by lockfile.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "10.06"
+      ]
+    },
+    {
+      "id": "INFRA-009",
+      "category": "infrastructure-devsecops",
+      "title": "Build artifact integrity",
+      "description": "Artifacts deployed to production must be traceable to a commit and unmodified since build.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review the build-to-deploy chain: are artifacts checksummed/signed and verified at deploy?",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Deploys verify artifact provenance and integrity.",
+        "fail_conditions": [
+          "Artifacts can be swapped between build and deploy without detection."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Sign or checksum artifacts; verify at deploy; use provenance attestations where available.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "INFRA-010",
+      "category": "infrastructure-devsecops",
+      "title": "Environment separation",
+      "description": "Production must be isolated from staging/dev: separate credentials, data, networks, and accounts.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Review whether environments share credentials, databases, or network paths.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Full isolation: no shared credentials or data between prod and non-prod.",
+        "fail_conditions": [
+          "Any shared credential, database, or network path between prod and non-prod."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Separate accounts/projects per environment; unique credentials; restrict prod access.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "INFRA-011",
+      "category": "infrastructure-devsecops",
+      "title": "Storage buckets not public",
+      "description": "Object storage must block public access by default; public objects must be intentional.",
+      "technologies": [],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Enumerate buckets/containers and test anonymous read/list; review public-access block settings.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Public access is blocked; exceptions are documented.",
+        "fail_conditions": [
+          "Any bucket is anonymously readable or listable unintentionally."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enable public-access blocks; audit object ACLs; alert on policy changes.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "11.04",
+        "FILE-012"
+      ]
+    },
+    {
+      "id": "INFRA-012",
+      "category": "infrastructure-devsecops",
+      "title": "Infrastructure-as-code scanned",
+      "description": "Terraform/CloudFormation/k8s manifests need misconfiguration scanning (checkov, tfsec) in CI.",
+      "technologies": [
+        "terraform",
+        "kubernetes"
+      ],
+      "severity": "MEDIUM",
+      "automation": "external-tool",
+      "verification": {
+        "method": "Run checkov or tfsec on IaC; confirm it runs in CI on changes.",
+        "tools": [
+          "checkov",
+          "tfsec"
+        ],
+        "preconditions": [],
+        "expected_secure_behavior": "IaC scans run on every change with triaged findings.",
+        "fail_conditions": [
+          "No IaC scanning, or unreviewed critical findings."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add IaC scanning to CI with a severity threshold; triage findings.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "INFRA-013",
+      "category": "infrastructure-devsecops",
+      "title": "TLS configuration is strong",
+      "description": "TLS 1.2+ only, strong ciphers, valid certs, HSTS on web properties.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Test the endpoint with SSL Labs or testssl.sh; check HSTS and certificate chain.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "TLS 1.2+, strong ciphers, A-grade configuration, HSTS enabled.",
+        "fail_conditions": [
+          "Weak protocols/ciphers, invalid chain, or missing HSTS."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Disable weak protocols/ciphers; automate certificate renewal; enable HSTS.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "08.04"
+      ]
+    },
+    {
+      "id": "INFRA-014",
+      "category": "infrastructure-devsecops",
+      "title": "Security monitoring and alerting active",
+      "description": "Auth failures, privilege changes, and anomalous traffic must alert someone who responds.",
+      "technologies": [],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Trigger test events (failed logins, role changes) and verify alerts arrive and are triaged.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Alerts fire and have an owner and runbook.",
+        "fail_conditions": [
+          "Events generate no alert, or alerts are ignored."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Define alert rules for security events; assign owners; drill response.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "14.05"
+      ]
+    },
+    {
+      "id": "INFRA-015",
+      "category": "infrastructure-devsecops",
+      "title": "Backup restoration tested securely",
+      "description": "Restores must be tested and must reapply access controls and encryption.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Review the last restore test; verify restored systems kept security controls.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Regular tested restores with controls intact.",
+        "fail_conditions": [
+          "No restore tests, or restores weaken controls."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Schedule restore drills; include control verification in the drill.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "DB-012"
+      ]
+    },
+    {
+      "id": "INFRA-016",
+      "category": "infrastructure-devsecops",
+      "title": "Incident response readiness",
+      "description": "A written IR plan with contacts, severity definitions, and revocation steps must exist and be drilled.",
+      "technologies": [],
+      "severity": "MEDIUM",
+      "automation": "documentation-only",
+      "verification": {
+        "method": "Review the IR plan and the last drill or real incident retrospective.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "A current plan exists, names owners, and has been exercised.",
+        "fail_conditions": [
+          "No plan, or a plan nobody has used."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Write a one-page IR plan; run a tabletop exercise; keep contacts current.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "18.09"
+      ]
+    }
+  ]
+}

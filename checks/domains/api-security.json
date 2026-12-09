@@ -1,0 +1,536 @@
+{
+  "domain": "C. API security (OWASP API Top 10 aligned)",
+  "notes": [],
+  "checks": [
+    {
+      "id": "API-001",
+      "category": "api-security",
+      "title": "Broken Object Level Authorization on API resources",
+      "description": "Every API object access must verify the caller owns or may access that object.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "With two API test accounts, request each other's objects by ID across all resource endpoints.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Cross-account object access returns 403/404 consistently.",
+        "fail_conditions": [
+          "Any endpoint returns or mutates another account's object."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Centralize ownership checks in the data-access layer; never trust client-supplied IDs alone.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.07",
+        "AUTH-003"
+      ]
+    },
+    {
+      "id": "API-002",
+      "category": "api-security",
+      "title": "Broken Function Level Authorization",
+      "description": "Administrative or privileged API functions must check authorization server-side on every call.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "CRITICAL",
+      "automation": "manual",
+      "verification": {
+        "method": "Call every privileged API function as a regular test user (role changes, exports, user management).",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All privileged functions reject non-privileged callers.",
+        "fail_conditions": [
+          "Any privileged function executes for a regular user."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Enforce role checks in each privileged handler via a shared guard.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.09",
+        "AUTH-002"
+      ]
+    },
+    {
+      "id": "API-003",
+      "category": "api-security",
+      "title": "Broken Object Property Level Authorization",
+      "description": "Read/write access to individual properties (role, balance, isAdmin) must be restricted even when the object itself is accessible.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "GET an owned object and look for exposed sensitive properties; PATCH/PUT restricted properties and check whether they change.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Sensitive properties are neither readable nor writable beyond the caller's rights.",
+        "fail_conditions": [
+          "Sensitive properties leak in responses or accept unauthorized writes."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use explicit allow-list serializers/DTOs per role; deny restricted property writes.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.08"
+      ]
+    },
+    {
+      "id": "API-004",
+      "category": "api-security",
+      "title": "No excessive data exposure",
+      "description": "API responses must contain only the fields the client needs; filtering must not rely on the frontend.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Diff raw API responses against what the UI displays; look for extra PII, internal IDs, tokens, and hidden fields.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Responses contain only intended fields.",
+        "fail_conditions": [
+          "Responses carry hidden sensitive or internal fields."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Serialize with per-endpoint response schemas/DTOs; never return ORM objects directly.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "API-003"
+      ]
+    },
+    {
+      "id": "API-005",
+      "category": "api-security",
+      "title": "Mass assignment blocked",
+      "description": "Server-side models must not bind request fields beyond an explicit allow-list.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Submit extra fields (role, isAdmin, plan, created_at, owner_id) in create/update bodies and inspect stored records.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Unexpected fields are ignored or rejected.",
+        "fail_conditions": [
+          "Any unexpected privileged field is stored."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use explicit field allow-lists/DTOs; disable automatic binding of all request keys.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.08"
+      ]
+    },
+    {
+      "id": "API-006",
+      "category": "api-security",
+      "title": "Rate limiting on API endpoints",
+      "description": "APIs need per-client rate limits sized per endpoint cost, with 429 responses and Retry-After.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send controlled bursts to expensive endpoints (search, export, auth) within authorization and observe 429 behavior.",
+        "tools": [],
+        "preconditions": [
+          "Written authorization for load testing"
+        ],
+        "expected_secure_behavior": "Limits engage predictably without impacting normal use.",
+        "fail_conditions": [
+          "No limiting, or limits trivially bypassed (header spoofing, IP rotation on same account)."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add per-account and per-IP limits at the gateway/app layer; key on account, not only IP.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "15.01"
+      ]
+    },
+    {
+      "id": "API-007",
+      "category": "api-security",
+      "title": "Request size limits enforced",
+      "description": "Body, upload, and header sizes must be bounded to prevent memory and storage exhaustion.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send oversized JSON bodies, deeply nested JSON, and large headers; observe rejection codes.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Oversized requests are rejected with 413/400 before parsing.",
+        "fail_conditions": [
+          "Large payloads are accepted and processed."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Set body/header size limits at the proxy and framework; limit JSON depth.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "15.03"
+      ]
+    },
+    {
+      "id": "API-008",
+      "category": "api-security",
+      "title": "Input schema validation on every endpoint",
+      "description": "Types, formats, ranges, and enums from the API schema must be enforced server-side.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Send wrong types, out-of-range values, unknown enums, and missing required fields; compare against the schema.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Invalid input is rejected with 4xx and a safe error.",
+        "fail_conditions": [
+          "Invalid input is processed or causes a 500."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Validate against a schema (pydantic, zod, JSON Schema) at the boundary; reject unknown fields.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "API-009",
+      "category": "api-security",
+      "title": "Response schema conformance",
+      "description": "Responses should match the declared schema so sensitive fields cannot leak by accident.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Validate sampled responses against the OpenAPI/declared schema, including error paths.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Responses conform to the declared schema.",
+        "fail_conditions": [
+          "Undeclared fields or inconsistent shapes appear, especially in errors."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add response validation in tests/CI; fix serializers to the schema.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "API-010",
+      "category": "api-security",
+      "title": "API versioning without insecure legacy versions",
+      "description": "Old API versions must not keep weaker security than current ones.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "MEDIUM",
+      "automation": "manual",
+      "verification": {
+        "method": "Enumerate deployed versions (/v1, /v2); repeat key auth and authorization tests on the oldest live version.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "All live versions enforce current security controls, or old versions are retired.",
+        "fail_conditions": [
+          "A legacy version bypasses controls added later."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Retire old versions or backport the security controls.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "API-011",
+      "category": "api-security",
+      "title": "Authentication enforced on all API endpoints",
+      "description": "No endpoint (including health-adjacent, metrics, or 'internal' paths) should serve data unauthenticated unless intentionally public.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "CRITICAL",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Request every discovered endpoint with no credentials and with invalid credentials; diff against authenticated responses.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Protected endpoints return 401 without credentials.",
+        "fail_conditions": [
+          "Any protected endpoint returns data unauthenticated."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Default-deny authentication middleware; explicit allow-list of public routes.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.06"
+      ]
+    },
+    {
+      "id": "API-012",
+      "category": "api-security",
+      "title": "CORS restricted to trusted origins",
+      "description": "CORS must not reflect arbitrary origins or use '*' with credentials.",
+      "technologies": [
+        "api",
+        "web"
+      ],
+      "severity": "HIGH",
+      "automation": "automated",
+      "verification": {
+        "method": "Send requests with a hostile Origin header; check Access-Control-Allow-Origin and Allow-Credentials in the response.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Only configured origins are allowed; credentials never combined with wildcard/reflection.",
+        "fail_conditions": [
+          "Arbitrary origins are reflected, or '*' is returned with credentials."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Allow-list exact origins; never reflect Origin; separate credentialed and public endpoints.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "06.01"
+      ]
+    },
+    {
+      "id": "API-013",
+      "category": "api-security",
+      "title": "Error responses leak nothing",
+      "description": "Errors must not expose stack traces, SQL, internal hosts, framework versions, or secret material.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Trigger 4xx/5xx on each endpoint type (bad input, missing object, forced failure) and inspect bodies.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Errors return generic messages with a correlation id.",
+        "fail_conditions": [
+          "Stack traces, queries, paths, versions, or secrets appear in error bodies."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Use a central error handler with generic client messages; log details server-side only.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "14.02"
+      ]
+    },
+    {
+      "id": "API-014",
+      "category": "api-security",
+      "title": "API keys not leaked in URLs or logs",
+      "description": "API keys must travel in headers, never query strings (which land in logs, history, and referrers).",
+      "technologies": [
+        "api"
+      ],
+      "severity": "HIGH",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Search code, access logs, and client code for keys in query parameters or path segments.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Keys are passed only via Authorization or dedicated headers.",
+        "fail_conditions": [
+          "Any key appears in a URL, log line, or client bundle."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Move keys to headers; scrub logs and URLs; rotate exposed keys.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "01.03"
+      ]
+    },
+    {
+      "id": "API-015",
+      "category": "api-security",
+      "title": "Replay protection where required",
+      "description": "Sensitive API calls (payments, webhooks, one-time actions) must reject replays via nonces, timestamps, or idempotency keys.",
+      "technologies": [
+        "api",
+        "payments"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Capture a valid signed request and replay it within and beyond the allowed window.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Replays are rejected or are safely idempotent.",
+        "fail_conditions": [
+          "A replayed request executes twice."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add timestamp+nonce validation or idempotency keys with stored fingerprints.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "05.08"
+      ]
+    },
+    {
+      "id": "API-016",
+      "category": "api-security",
+      "title": "Pagination cannot be abused",
+      "description": "Page size must be capped and total-cost limits enforced so pagination cannot be used to dump or exhaust.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "MEDIUM",
+      "automation": "semi-automated",
+      "verification": {
+        "method": "Request page sizes of 10x-1000x the default and deep page offsets; observe caps and timing.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Page size is capped and deep scans are bounded.",
+        "fail_conditions": [
+          "Huge page sizes are honored or deep pagination causes heavy load."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Cap page size server-side; prefer cursor pagination; add cost-based limits.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "15.03"
+      ]
+    },
+    {
+      "id": "API-017",
+      "category": "api-security",
+      "title": "Resource exhaustion resistance",
+      "description": "Expensive operations (search regex, exports, reports, bcrypt cost) need per-request cost limits and timeouts.",
+      "technologies": [
+        "api"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Identify the most expensive endpoints; send adversarial-but-authorized inputs (pathological regex, full-export) and measure.",
+        "tools": [],
+        "preconditions": [
+          "Written authorization for load testing"
+        ],
+        "expected_secure_behavior": "Expensive work is bounded, queued, and times out safely.",
+        "fail_conditions": [
+          "A single request can tie up workers or memory."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add timeouts, queue heavy work, bound input complexity, and alert on resource saturation.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": [
+        "15.02"
+      ]
+    },
+    {
+      "id": "API-018",
+      "category": "api-security",
+      "title": "GraphQL: authorization, depth, and introspection policy",
+      "description": "GraphQL needs per-field authorization, query depth/complexity limits, and a deliberate introspection policy.",
+      "technologies": [
+        "graphql"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Run deep-nested and high-complexity queries; probe introspection in production; query another tenant's nodes by ID.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Depth/complexity are bounded, introspection policy is deliberate, per-field auth holds.",
+        "fail_conditions": [
+          "Unbounded expensive queries run, or cross-tenant nodes resolve."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Add depth/complexity limiting, per-field resolvers auth, and disable or gate introspection in production.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    },
+    {
+      "id": "API-019",
+      "category": "api-security",
+      "title": "WebSocket authentication and per-message authorization",
+      "description": "WebSocket connections must authenticate at handshake, re-check on reconnect, and authorize every message/channel.",
+      "technologies": [
+        "websockets"
+      ],
+      "severity": "HIGH",
+      "automation": "manual",
+      "verification": {
+        "method": "Connect without credentials; subscribe to other users' channels; reuse a token after logout.",
+        "tools": [],
+        "preconditions": [],
+        "expected_secure_behavior": "Unauthenticated connections fail; channel subscriptions are authorized per user.",
+        "fail_conditions": [
+          "Any unauthenticated connection or cross-user channel access succeeds."
+        ]
+      },
+      "evidence": [
+        "Recorded request/response, command output, or file:line proving the result"
+      ],
+      "remediation": "Authenticate the handshake, authorize each subscribe/message, and invalidate on logout/expiry.",
+      "retest": "Re-run the same verification after the fix; the result passes only with fresh evidence.",
+      "related": []
+    }
+  ]
+}
