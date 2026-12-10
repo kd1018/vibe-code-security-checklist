@@ -60,6 +60,14 @@ class TestSupabaseRls(unittest.TestCase):
             res = scanners.scan_supabase_rls(tmp)
             self.assertTrue(any(r["status"] == "FAIL" for r in res))
 
+    def test_service_role_env_alongside_public_var_not_flagged(self):
+        # NEXT_PUBLIC_SUPABASE_URL next to the server-only service role key on one line is not a leak
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "admin.ts"), "w") as fh:
+                fh.write("const c = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);\n")
+            res = scanners.scan_supabase_rls(tmp)
+            self.assertFalse(any(r["status"] == "FAIL" and "NEXT_PUBLIC" in r["evidence"] for r in res))
+
 
 if __name__ == "__main__":
     unittest.main()
